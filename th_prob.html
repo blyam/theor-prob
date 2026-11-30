@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Коллоквиум 1 теорвер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Onest:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and dense, exam-paper serious
+   IDEA the oral exam ticket (билет) lying on a dark desk, graded with a red pen
+   PICTURE a live, drawable ticket at the top: proof + 3 definitions + 2 problems, points in red
+   COLOUR desk #16181d band, squared exam paper white, red pen #d62839, ink #15171c
+   TYPE Onest 800 display + Golos Text body
+   LAYOUT desk band with ticket left + progress/plan right; below, sticky section links, bank of proofs, cards, problems */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#15171c,#e9e9ec);--mut:light-dark(#5b5f68,#9a9ea8);--line:light-dark(#e3e4e8,#2a2c33);--soft:light-dark(#f4f4f6,#1a1c22);--red:light-dark(#d62839,#ff5a68);--desk:#16181d;--paper:light-dark(#ffffff,#f3f1ea);--pink:light-dark(#fde8ea,#3a1c21);--ok:light-dark(#1f7a4c,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Onest,"Golos Text",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:600;margin:26px 0 10px}
+a{color:inherit}
+button{font:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button:hover{border-color:var(--mut)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.desk{background:var(--desk);color:#eceef2}
+.desk .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.desk .sub{color:#b9bdc6;max-width:60ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.ticket{background:var(--paper);color:#15171c;border-radius:6px;padding:26px clamp(16px,3vw,34px) 22px;box-shadow:0 18px 0 -8px #0005;background-image:linear-gradient(#0000000d 1px,transparent 1px),linear-gradient(90deg,#0000000d 1px,transparent 1px);background-size:22px 22px;position:relative}
+.ticket .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;border-bottom:2px solid #15171c;padding-bottom:8px;margin-bottom:14px}
+.ticket .hd span:last-child{color:#5b5f68;font-weight:500}
+.ticket h4{font:600 15px/1.3 "Golos Text",sans-serif;margin:16px 0 6px;display:flex;justify-content:space-between;gap:8px}
+.ticket h4 b{color:#d62839;font-family:Onest,sans-serif;white-space:nowrap}
+.ticket ol{margin:0;padding-left:22px}
+.ticket li{margin:4px 0}
+.ticket .pq{font-size:17px;font-weight:500}
+.ticket .go{font-size:14px;color:#d62839;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;min-height:0;margin-left:4px}
+.ticket .ans{display:none;font-size:14px;color:#3b3f47;border-left:3px solid #d62839;padding:2px 0 2px 10px;margin:6px 0}
+.ticket.show .ans{display:block}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.desk button{background:#24272f;border-color:#3a3e48;color:#eceef2}
+.desk button.pri{background:#d62839;border-color:#d62839}
+.timer{font:800 28px/1 Onest,sans-serif;font-variant-numeric:tabular-nums;color:#fff;margin-left:auto}
+.timer.low{color:#ff5a68}
+.side{display:grid;gap:18px}
+.meter{background:#1f2229;border:1px solid #30333c;border-radius:10px;padding:14px 16px}
+.meter .row{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.meter .row span:last-child{font-family:Onest,sans-serif;white-space:nowrap}
+.bar{height:10px;background:#30333c;border-radius:6px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#d62839;width:0;transition:width .4s}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;color:#c9ccd4}
+.score b{font:800 22px/1.1 Onest,sans-serif;color:#fff;text-align:right}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;color:var(--mut)}
+.nav a:hover{background:var(--soft);color:var(--ink)}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 18px}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.day{border:1px solid var(--line);border-radius:12px;padding:18px}
+.day h3{margin:0 0 4px}
+.day .t{color:var(--red);font-weight:600;font-size:14px}
+.day ul{margin:10px 0 0;padding-left:18px}
+.day li{margin:5px 0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
+.tip{border-top:2px solid var(--ink);padding-top:10px}
+.tip p{margin:6px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;border-top:1px solid var(--line);align-items:start}
+.item.done summary .qt{color:var(--mut)}
+.item.hide{display:none}
+.ck{display:grid;place-items:center;height:48px}
+.ck input{width:22px;height:22px;accent-color:#d62839;cursor:pointer}
+details>summary{list-style:none;cursor:pointer;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details>summary::-webkit-details-marker{display:none}
+summary .n{font:800 15px Onest,sans-serif;color:var(--red);flex:none;width:2.2em}
+summary .qt{flex:1}
+.lv{flex:none;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.lv.h{background:var(--pink);color:var(--red)}
+.body{padding:0 0 16px 2.2em;font-size:15.5px}
+.body ol,.body ul{margin:6px 0;padding-left:20px}
+.body li{margin:5px 0}
+.body p{margin:6px 0}
+.idea{background:var(--soft);border-radius:8px;padding:8px 12px}
+.trap{color:var(--mut)}
+.trap b,.idea b{color:var(--ink)}
+.grp{margin-top:30px}
+.flash{border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px;background:var(--soft)}
+.flash .q{font:600 19px/1.35 Onest,sans-serif;margin:6px 0 10px}
+.flash .a{display:none;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.flash.open .a{display:block}
+.flash .meta{color:var(--mut);font-size:14px}
+.trick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.trick div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.trick b{display:block;margin-bottom:4px}
+.cx{display:grid;gap:10px}
+.cx div{border-left:3px solid var(--red);padding:2px 0 2px 12px}
+mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+mjx-container:not([display=true]){display:inline-block;vertical-align:middle}
+mjx-container[display=true]{margin:6px 0!important}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cols,.trick{grid-template-columns:minmax(0,1fr)}.body{padding-left:0}.timer{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},svg:{fontCache:'global'},options:{enableMenu:false}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<section class="band desk">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Коллоквиум 1: теория вероятностей</h1>
+<p class="sub">59 вопросов с доказательством, 42 определения и задачи из программы. Тяни билет, отвечай вслух, отмечай выученное.</p>
+</div>
+</div>
+<div class="grid">
+<div>
+<article class="ticket" id="ticket" aria-live="polite">
+<div class="hd"><span id="tno">Билет № 7</span><span>Первый коллоквиум</span></div>
+<h4>Вопрос с доказательством <b>4 балла</b></h4>
+<div id="tp"></div>
+<h4>Формулировки и определения <b>2 балла</b></h4>
+<ol id="td"></ol>
+<h4>Задачи <b>2 балла</b></h4>
+<ol id="tz"></ol>
+<h4>Допвопросы <b>до 2 баллов</b></h4>
+<div id="tx" style="font-size:15px"></div>
+</article>
+<div class="ctrl">
+<button class="pri" id="bNew">Новый билет</button>
+<button id="bAns">Показать ответы</button>
+<button id="bTime">Таймер 20 мин</button>
+<span class="timer" id="tm">20:00</span>
+</div>
+</div>
+<div class="side">
+<div class="meter"><div class="row"><span>Доказательства выучены</span><span id="mp">0 / 59</span></div><div class="bar"><i id="bp"></i></div></div>
+<div class="meter"><div class="row"><span>Определения знаю</span><span id="md">0 / 42</span></div><div class="bar"><i id="bd"></i></div></div>
+<div class="meter"><div class="row"><span>Тяжелые доказательства</span><span id="mh">0 / 12</span></div><div class="bar"><i id="bh"></i></div></div>
+<div class="meter score">
+<b>4</b><span>доказательство: рассказать полностью, без подсказок</span>
+<b>2</b><span>2-3 определения и формулировки</span>
+<b>2</b><span>1-2 задачи на понимание определений</span>
+<b>2</b><span>допвопросы экзаменатора по всему курсу</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<nav class="nav" aria-label="Разделы">
+<a href="#plan">План на 2,5 дня</a><a href="#tricks">8 приемов</a><a href="#proofs">Доказательства</a><a href="#defs">Определения</a><a href="#cx">Контрпримеры</a><a href="#tasks">Задачи</a>
+</nav>
+
+<section class="band" id="plan">
+<div class="wrap">
+<h2>План на 2,5 дня</h2>
+<p class="lead">Порядок вопросов в программе совпадает с порядком в конспекте, и каждое доказательство опирается на предыдущие. Поэтому идем строго по номерам, а определения гоняем параллельно: они дают 2 балла сразу и почти все допвопросы.</p>
+<div class="days">
+<div class="day"><h3>День 1</h3><div class="t">вопросы 1-21, определения 1-21</div>
+<ul>
+<li>1-4 условная вероятность: уже знаешь по КР, 40 минут на все</li>
+<li>5-9 σ-алгебры и борелевские множества. Главное: прием «σ(ℱ) ⊂ 𝒢, если ℱ ⊂ 𝒢»</li>
+<li>10-12 свойства меры, непрерывность</li>
+<li>13-18 классы Дынкина и единственность. Теорема Дынкина (16) самая важная за день</li>
+<li>19-21 функция $F_\mu$</li>
+<li>Вечер: карточки 1-21 до «знаю» по каждой</li>
+</ul></div>
+<div class="day"><h3>День 2</h3><div class="t">вопросы 22-45, определения 22-34</div>
+<ul>
+<li>22-24 мера Лебега. В 22 выучи схему построения $\mu_F$ на уровне идей</li>
+<li>25-34 измеримые функции: короткие, на два приема (прообраз и рациональное «зажатие»)</li>
+<li>35-40 построение интеграла: 36 и 37 разбери по шагам, это ядро всего интеграла</li>
+<li>41-45 базовые свойства интеграла, неравенство Маркова</li>
+<li>Вечер: 2 пробных билета вслух, повтор карточек дня 1</li>
+</ul></div>
+<div class="day"><h3>День 3 (полдня)</h3><div class="t">вопросы 46-59, определения 35-42</div>
+<ul>
+<li>46-49 «почти всюду», интеграл по сумме мер</li>
+<li>50-55 предельные теоремы: цепочка МТ → Беппо Леви → Фату → Лебег → Шеффе</li>
+<li>56-59 индуцированная мера, замена переменных («стандартная машина»)</li>
+<li>Задачи ниже и все контрпримеры</li>
+<li>3 пробных билета на таймер, потом только карточки</li>
+</ul></div>
+</div>
+
+<h3>Насколько это сложно</h3>
+<div class="cols">
+<div class="tip"><b>Объем большой, но доказательства короткие.</b><p>Из 59 вопросов примерно 35 укладываются в 3-8 строк и держатся на одном приеме. Реально тяжелых 12 (помечены красным): 8, 9, 16, 18, 22, 24, 34, 36, 37, 50, 54, 58. Их и надо понимать, а не зубрить.</p></div>
+<div class="tip"><b>Реалистичная цель: 6-8 из 10.</b><p>Определения (2) и задачи (1-2) берутся за полтора дня почти гарантированно. Если выучить легкие и средние доказательства, шанс вытянуть «свое» около 75%, а на тяжелом билете идея плюс схема дают 2-3 балла из 4.</p></div>
+<div class="tip"><b>Как отвечать устно.</b><p>Сначала формулировка с условиями, потом идея одной фразой, потом выкладки. Если забыл шаг, скажи, что нужно доказать и каким приемом: за честно названную идею баллы дают, за молчание нет. Не ссылайся на номера теорем, называй их по смыслу.</p></div>
+<div class="tip"><b>Что спрашивают в допвопросах.</b><p>Почти всегда: «а где использовалась конечность меры?», «а без этого условия верно?», «приведите пример». Поэтому раздел контрпримеров ниже окупается лучше всего.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="tricks" style="background:var(--soft)">
+<div class="wrap">
+<h2>8 приемов, на которых держится 80% доказательств</h2>
+<p class="lead">Выучи их отдельно. Тогда большинство вопросов превращаются в «применить прием к конкретной ситуации».</p>
+<div class="trick">
+<div><b>1. Принцип подходящих множеств</b>Если $\mathscr{G}$ σ-алгебра и $\mathscr{F}\subset\mathscr{G}$, то $\sigma(\mathscr{F})\subset\mathscr{G}$. Чтобы доказать свойство для всех множеств из $\sigma(\mathscr{F})$: показать, что «хорошие» множества образуют σ-алгебру и содержат $\mathscr{F}$. Вопросы 8, 9, 25, 28.</div>
+<div><b>2. Дизъюнктизация</b>$B_1=A_1$, $B_k=A_k\setminus\bigcup_{j\lt k}A_j$: попарно не пересекаются, $B_k\subset A_k$, объединение то же. Вопросы 10, 12, 15.</div>
+<div><b>3. Непрерывность меры</b>Возрастающие: $\mu(\bigcup A_j)=\lim\mu(A_j)$. Убывающие: то же для пересечения, но нужна конечность меры хотя бы одного $A_j$. Вопросы 13, 18, 19, 20, 24, 36.</div>
+<div><b>4. Схема Дынкина</b>Семейство $\mathscr{C}$ замкнуто относительно пересечений, «хорошие» множества образуют класс Дынкина и содержат $\mathscr{C}$, значит содержат $d(\mathscr{C})=\sigma(\mathscr{C})$. Вопросы 17, 18, 21, 22, 24.</div>
+<div><b>5. Рациональное зажатие</b>$$f(\omega)\lt g(\omega)\iff\exists r\in\mathbb{Q}:\ f(\omega)\lt r\lt g(\omega),$$ поэтому $\{f\lt g\}=\bigcup_{r\in\mathbb{Q}}\{f\lt r\}\cap\{r\lt g\}$: счетное объединение. Вопросы 8, 31, 33.</div>
+<div><b>6. Стандартная машина</b>Доказать для индикаторов, затем для простых (линейность), затем для неотрицательных (приближение простыми и теорема о монотонной сходимости), затем для $f=f^+-f^-$. Вопросы 38, 49, 58.</div>
+<div><b>7. Множества меры нуль ничего не портят</b>Заменить функции нулем на измеримом $N$ с $\mu(N)=0$: интегралы не меняются, а свойства «почти всюду» становятся «всюду». Вопросы 44, 48, 50, 54.</div>
+<div><b>8. Маркова по уровням</b>$A_n=\{|f|\ge 1/n\}$ или $\{|f|\ge n\}$, оценка $\mu(A_n)\le n\int|f|\,d\mu$ (или $\frac1n\int|f|\,d\mu$), затем объединение или предел. Вопросы 46, 47.</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="proofs">
+<div class="wrap">
+<h2>Вопросы с доказательством</h2>
+<p class="lead">Каждый вопрос: идея, скелет доказательства по шагам, на чем ловят. Обозначения как в конспекте Морозова. Галочка слева сохраняется в браузере.</p>
+<div class="tools" id="pf">
+<button aria-pressed="true" data-f="all">Все</button>
+<button aria-pressed="false" data-f="todo">Не выучено</button>
+<button aria-pressed="false" data-f="hard">Тяжелые</button>
+<button id="bOpen">Раскрыть все</button>
+</div>
+<div id="plist">
+
+<h3 class="grp">Условная вероятность и независимость</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="1" aria-label="Выучил 1"></label><details id="p1"><summary><span class="n">1</span><span class="qt">Докажите, что при фиксированном событии B положительной вероятности условная вероятность задает вероятностную меру на B.</span><span class="lv">5 мин</span></summary><div class="body">
+<p class="idea"><b>Идея.</b> Рассмотреть след $\mathscr{A}_B=\{C\cap B: C\in\mathscr{A}\}$ и проверить аксиомы меры для $\mathbb{P}(\cdot|B)$.</p>
+<ol>
+<li>$\mathscr{A}_B$ является σ-алгеброй на $B$ (вопрос 7). Так как $B\in\mathscr{A}$, все ее элементы лежат в $\mathscr{A}$.</li>
+<li>Неотрицательность: $\mathbb{P}(C|B)=\mathbb{P}(C\cap B)/\mathbb{P}(B)\ge 0$. Нормировка: $\mathbb{P}(B|B)=1$, а $\mathbb{P}(\varnothing|B)=0$.</li>
+<li>σ-аддитивность: если $C_j\in\mathscr{A}_B$ попарно не пересекаются, то $$\mathbb{P}\Big(\bigcup_j C_j\,\Big|\,B\Big)=\sum_j\frac{\mathbb{P}(C_j\cap B)}{\mathbb{P}(B)}=\sum_j\mathbb{P}(C_j|B)$$</li>
+</ol>
+<p class="trap"><b>Спросят:</b> зачем $\mathbb{P}(B)\gt 0$ (иначе делим на ноль). Связь с сужением меры: $\mathbb{P}(\cdot|B)=\mu_B/\mathbb{P}(B)$, где $\mu_B(A)=\mathbb{P}(A\cap B)$.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="2" aria-label="Выучил 2"></label><details id="p2"><summary><span class="n">2</span><span class="qt">Сформулируйте и докажите формулу полной вероятности для конечного разбиения.</span><span class="lv">3 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $D_1,\dots,D_m$ разбиение $(\Omega,\mathscr{A})$, $\mathbb{P}(D_j)\gt 0$ при всех $j$. Тогда для любого $A\in\mathscr{A}$: $\mathbb{P}(A)=\sum_{j=1}^m\mathbb{P}(A|D_j)\mathbb{P}(D_j)$.</p>
+<ol>
+<li>$A=\bigcup_j (A\cap D_j)$, и эти множества попарно не пересекаются.</li>
+<li>По аддитивности $\mathbb{P}(A)=\sum_j\mathbb{P}(A\cap D_j)$.</li>
+<li>По определению условной вероятности $\mathbb{P}(A\cap D_j)=\mathbb{P}(A|D_j)\mathbb{P}(D_j)$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="3" aria-label="Выучил 3"></label><details id="p3"><summary><span class="n">3</span><span class="qt">Сформулируйте и докажите теорему Байеса для двух событий и для гипотез, образующих конечное разбиение.</span><span class="lv">4 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> Если $\mathbb{P}(A),\mathbb{P}(B)\gt 0$, то $\mathbb{P}(A|B)=\frac{\mathbb{P}(A)\mathbb{P}(B|A)}{\mathbb{P}(B)}$. Если $D_1,\dots,D_m$ разбиение с $\mathbb{P}(D_k)\gt 0$, то $\mathbb{P}(D_j|B)=\frac{\mathbb{P}(D_j)\mathbb{P}(B|D_j)}{\sum_{k}\mathbb{P}(D_k)\mathbb{P}(B|D_k)}$.</p>
+<ol>
+<li>$\mathbb{P}(A\cap B)=\mathbb{P}(A|B)\mathbb{P}(B)=\mathbb{P}(B|A)\mathbb{P}(A)$, делим на $\mathbb{P}(B)$.</li>
+<li>Для гипотез: применить п.1 к $D_j$ и $B$, знаменатель $\mathbb{P}(B)$ расписать по формуле полной вероятности.</li>
+</ol>
+<p class="trap"><b>Пример для допвопроса:</b> болезнь у 1%, тест ловит 100% больных и 5% здоровых: $\mathbb{P}(\text{болен}|+)=\frac{0.01}{0.01+0.99\cdot 0.05}\approx 0.168$.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="4" aria-label="Выучил 4"></label><details id="p4"><summary><span class="n">4</span><span class="qt">Докажите, что независимость событий в совокупности влечет попарную независимость. Приведите контрпример к обратному утверждению.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>В определении независимости в совокупности берем $k=2$ и $j_1=i\lt j_2=j$: получаем $\mathbb{P}(A_i\cap A_j)=\mathbb{P}(A_i)\mathbb{P}(A_j)$.</li>
+<li>Контрпример: $\Omega=\{\omega_1,\omega_2,\omega_3,\omega_4\}$, все исходы по $1/4$, $A=\{\omega_1,\omega_2\}$, $B=\{\omega_1,\omega_3\}$, $C=\{\omega_1,\omega_4\}$.</li>
+<li>Каждое событие имеет вероятность $1/2$, любое попарное пересечение равно $\{\omega_1\}$: $1/4=1/2\cdot 1/2$.</li>
+<li>Но $\mathbb{P}(A\cap B\cap C)=1/4\ne 1/8=\mathbb{P}(A)\mathbb{P}(B)\mathbb{P}(C)$.</li>
+</ol>
+</div></details></div>
+
+<h3 class="grp">σ-алгебры и борелевские множества</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="5" aria-label="Выучил 5"></label><details id="p5"><summary><span class="n">5</span><span class="qt">Докажите, что σ-алгебра содержит пустое множество и замкнута относительно разностей и счетных пересечений.</span><span class="lv">3 мин</span></summary><div class="body">
+<ol>
+<li>$\varnothing=\Omega\setminus\Omega\in\mathscr{A}$.</li>
+<li>Пересечения через законы де Моргана: $\bigcap_j C_j=\Omega\setminus\bigcup_j(\Omega\setminus C_j)$, справа дополнение счетного объединения дополнений.</li>
+<li>Разность: $C_1\setminus C_2=C_1\cap(\Omega\setminus C_2)$; конечное пересечение получается из счетного, дополнив последовательность множествами $\Omega$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> почему σ-алгебра замкнута относительно конечных объединений (дополнить последовательность пустыми множествами).</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="6" aria-label="Выучил 6"></label><details id="p6"><summary><span class="n">6</span><span class="qt">Докажите, что пересечение непустого семейства σ-алгебр является σ-алгеброй. Выведите существование минимальной σ-алгебры, содержащей заданное семейство подмножеств.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>$\mathscr{D}=\bigcap_{\alpha\in I}\mathscr{A}_\alpha$. $\Omega$ лежит в каждой $\mathscr{A}_\alpha$, значит в $\mathscr{D}$.</li>
+<li>Если $A\in\mathscr{D}$, то $A\in\mathscr{A}_\alpha$ для всех $\alpha$, значит $\Omega\setminus A\in\mathscr{A}_\alpha$ для всех $\alpha$.</li>
+<li>Если $A_j\in\mathscr{D}$, то $\bigcup A_j\in\mathscr{A}_\alpha$ для всех $\alpha$.</li>
+<li>Существование: семейство всех σ-алгебр, содержащих $\mathscr{F}$, непусто (там есть $2^\Omega$). Их пересечение является σ-алгеброй, содержит $\mathscr{F}$ и лежит в любой σ-алгебре, содержащей $\mathscr{F}$. Это и есть $\sigma(\mathscr{F})$.</li>
+<li>Единственность: две минимальные содержатся друг в друге.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> зачем непустое семейство (пересечение пустого семейства не определено, или «равно всему»).</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="7" aria-label="Выучил 7"></label><details id="p7"><summary><span class="n">7</span><span class="qt">Докажите, что след σ-алгебры на произвольном подмножестве E является σ-алгеброй на E. Как он описывается, если E измеримо?</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>$E=\Omega\cap E\in\mathscr{A}_E$.</li>
+<li>Дополнение в $E$: $E\setminus(A\cap E)=(\Omega\setminus A)\cap E$.</li>
+<li>Объединение: $\bigcup_j(A_j\cap E)=\big(\bigcup_j A_j\big)\cap E$.</li>
+<li>Если $E\in\mathscr{A}$, то $\mathscr{A}_E=\{A\in\mathscr{A}: A\subset E\}$. Включение ⊂: $A\cap E\in\mathscr{A}$ и лежит в $E$. Включение ⊃: если $A\subset E$, то $A=A\cap E$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="8" aria-label="Выучил 8"></label><details id="p8"><summary><span class="n">8</span><span class="qt">Докажите, что каждое из семейств замкнутых множеств, лучей (−∞, b] и полуинтервалов (a, b] порождает борелевскую σ-алгебру на $\mathbb{R}$.</span><span class="lv h">10 мин</span></summary><div class="body">
+<p class="idea"><b>Идея.</b> $\mathscr{B}_1$ (открытые), $\mathscr{B}_2$ (замкнутые), $\mathscr{B}_3$ (лучи), $\mathscr{B}_4$ (полуинтервалы). Доказать цепочку $\mathscr{B}_4\subset\mathscr{B}_3\subset\mathscr{B}_2\subset\mathscr{B}_1\subset\mathscr{B}_4$. Каждое включение по приему 1: проверить, что порождающие лежат в большей σ-алгебре.</p>
+<ol>
+<li>$\mathscr{B}_2\subset\mathscr{B}_1$: замкнутое множество это дополнение открытого.</li>
+<li>$\mathscr{B}_3\subset\mathscr{B}_2$: луч $(-\infty,b]$ замкнут.</li>
+<li>$\mathscr{B}_4\subset\mathscr{B}_3$: $(a,b]=(-\infty,b]\cap(\mathbb{R}\setminus(-\infty,a])$.</li>
+<li>$\mathscr{B}_1\subset\mathscr{B}_4$: открытое $U$ равно объединению всех $(p,q]\subset U$ с рациональными $p\lt q$. Если $x\in U$, то $(x-\varepsilon,x+\varepsilon)\subset U$, берем рациональные $p\in(x-\varepsilon,x)$, $q\in(x,x+\varepsilon)$. Таких полуинтервалов счетное число.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> почему не годятся все полуинтервалы, а только с рациональными концами (нужна счетность объединения). Другие порождающие: $(-\infty,b)$, $[a,+\infty)$, $(a,+\infty)$, например $(-\infty,b)=\bigcup_n(-\infty,b-1/n]$.</p>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="9" aria-label="Выучил 9"></label><details id="p9"><summary><span class="n">9</span><span class="qt">Опишите борелевские множества расширенной прямой через борелевские множества в $\mathbb{R}$. Докажите, что множества $[-\infty,b]$, $b\in\mathbb{R}$, порождают расширенную борелевскую σ-алгебру.</span><span class="lv h">10 мин</span></summary><div class="body">
+<p><b>Ответ.</b> $B\in\mathscr{B}([-\infty,+\infty])\iff B\cap\mathbb{R}\in\mathscr{B}(\mathbb{R})$, то есть $B=A\cup I$, $A\in\mathscr{B}(\mathbb{R})$, $I\subset\{-\infty,+\infty\}$.</p>
+<p class="idea"><b>Идея.</b> $\mathscr{M}=\{B: B\cap\mathbb{R}\in\mathscr{B}(\mathbb{R})\}$, $\mathscr{N}=\sigma(\{[-\infty,b]\})$. Доказать $\mathscr{B}([-\infty,+\infty])\subset\mathscr{M}\subset\mathscr{N}\subset\mathscr{B}([-\infty,+\infty])$.</p>
+<ol>
+<li>$\mathscr{M}$ σ-алгебра: $([-\infty,+\infty]\setminus B)\cap\mathbb{R}=\mathbb{R}\setminus(B\cap\mathbb{R})$ и $(\bigcup B_j)\cap\mathbb{R}=\bigcup(B_j\cap\mathbb{R})$. Содержит порождающие ($[-\infty,a)\cap\mathbb{R}=(-\infty,a)$ открыто). Значит первое включение.</li>
+<li>$\mathscr{M}\subset\mathscr{N}$: $\{-\infty\}=\bigcap_n[-\infty,-n]$, $(-\infty,b]=[-\infty,b]\setminus\{-\infty\}$, $\mathbb{R}=\bigcup_n(-\infty,n]$, $\{+\infty\}$ дополнение. След $\mathscr{N}$ на $\mathbb{R}$ (это σ-алгебра, так как $\mathbb{R}\in\mathscr{N}$) содержит лучи, значит содержит $\mathscr{B}(\mathbb{R})$. Тогда $B=(B\cap\mathbb{R})\cup(B\cap\{-\infty\})\cup(B\cap\{+\infty\})\in\mathscr{N}$.</li>
+<li>$\mathscr{N}\subset\mathscr{B}([-\infty,+\infty])$: $[-\infty,b]=\bigcap_n[-\infty,b+1/n)$.</li>
+</ol>
+</div></details></div>
+
+<h3 class="grp">Свойства меры</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="10" aria-label="Выучил 10"></label><details id="p10"><summary><span class="n">10</span><span class="qt">Докажите монотонность меры, формулы для меры разности вложенных множеств и объединения двух множеств, а также счетную полуаддитивность.</span><span class="lv">7 мин</span></summary><div class="body">
+<ol>
+<li>Монотонность: $A\subset B$, $B=A\sqcup(B\setminus A)$, значит $\mu(B)=\mu(A)+\mu(B\setminus A)\ge\mu(A)$.</li>
+<li>Разность: из той же формулы при $\mu(A)\lt+\infty$ можно вычесть: $\mu(B\setminus A)=\mu(B)-\mu(A)$.</li>
+<li>Объединение: $A\cup B=A\sqcup(B\setminus(A\cap B))$, по п.2 для $A\cap B\subset B$ при $\mu(A\cap B)\lt+\infty$: $\mu(A\cup B)=\mu(A)+\mu(B)-\mu(A\cap B)$.</li>
+<li>Полуаддитивность: дизъюнктизация $B_k=A_k\setminus\bigcup_{j\lt k}A_j$: $\mu(\bigcup A_k)=\sum\mu(B_k)\le\sum\mu(A_k)$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> где нужна конечность ($\infty-\infty$ не определено). Следствие: счетное объединение множеств меры нуль имеет меру нуль.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="11" aria-label="Выучил 11"></label><details id="p11"><summary><span class="n">11</span><span class="qt">Докажите, что в семействе попарно непересекающихся измеримых множеств лишь не более чем счетное число множеств может иметь положительную меру, если мера конечна.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>$T_n=\{t: \mu(A_t)\ge 1/n\}$. Если $t_1,\dots,t_k\in T_n$ различны, то $k/n\le\sum\mu(A_{t_i})=\mu(\bigcup A_{t_i})\le\mu(\Omega)$.</li>
+<li>Значит $|T_n|\le n\mu(\Omega)$, то есть $T_n$ конечно.</li>
+<li>$\{t:\mu(A_t)\gt 0\}=\bigcup_n T_n$ счетное объединение конечных множеств.</li>
+</ol>
+<p class="trap"><b>Применение:</b> у $F_\mu$ не более чем счетно точек разрыва (вопрос 20). Без конечности неверно: считающая мера на $\mathbb{R}$, все точки.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="12" aria-label="Выучил 12"></label><details id="p12"><summary><span class="n">12</span><span class="qt">Сформулируйте и докажите непрерывность меры снизу и сверху.</span><span class="lv">7 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> Если $A_j$ возрастают, то $\mu(\bigcup A_j)=\lim\mu(A_j)$. Если $A_j$ убывают и $\mu(A_j)\lt+\infty$ для некоторого $j$, то $\mu(\bigcap A_j)=\lim\mu(A_j)$.</p>
+<ol>
+<li>Пределы существуют по монотонности меры.</li>
+<li>Снизу: $B_1=A_1$, $B_j=A_j\setminus A_{j-1}$ попарно не пересекаются, $A_k=\bigcup_{j\le k}B_j$. Тогда $\mu(\bigcup A_j)=\sum_j\mu(B_j)=\lim_k\sum_{j\le k}\mu(B_j)=\lim_k\mu(A_k)$.</li>
+<li>Сверху: без ограничения общности $\mu(A_1)\lt+\infty$ (выкинуть начало). $C_j=A_1\setminus A_j$ возрастают, $\bigcup C_j=A_1\setminus\bigcap A_j$.</li>
+<li>По п.2 и формуле разности: $\mu(A_1)-\mu(\bigcap A_j)=\lim(\mu(A_1)-\mu(A_j))$, сокращаем конечное $\mu(A_1)$.</li>
+</ol>
+<p class="trap"><b>Контрпример без конечности:</b> считающая мера на $\mathbb{N}$, $A_j=\{n\ge j\}$: все меры $+\infty$, а пересечение пусто.</p>
+</div></details></div>
+
+<h3 class="grp">Классы Дынкина и единственность меры</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="13" aria-label="Выучил 13"></label><details id="p13"><summary><span class="n">13</span><span class="qt">Докажите, что множества, на которых совпадают две конечные меры одинаковой полной массы, образуют класс Дынкина.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>$\mathscr{D}=\{A\in\mathscr{A}:\mu(A)=\nu(A)\}$. $\Omega\in\mathscr{D}$ по условию.</li>
+<li>$B\subset A$, $A,B\in\mathscr{D}$: меры конечны, поэтому $\mu(A\setminus B)=\mu(A)-\mu(B)=\nu(A)-\nu(B)=\nu(A\setminus B)$.</li>
+<li>Возрастающие $A_j\in\mathscr{D}$: по непрерывности снизу $\mu(\bigcup A_j)=\lim\mu(A_j)=\lim\nu(A_j)=\nu(\bigcup A_j)$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> почему это не σ-алгебра. $\Omega=\{1,2,3,4\}$, $\mu$ равномерная, $\nu(\{1\})=\nu(\{4\})=1/2$: $\mathscr{D}=\{\varnothing,\{1,2\},\{1,3\},\{2,4\},\{3,4\},\Omega\}$, но $\{1,2\}\cap\{1,3\}=\{1\}\notin\mathscr{D}$.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="14" aria-label="Выучил 14"></label><details id="p14"><summary><span class="n">14</span><span class="qt">Докажите существование минимального класса Дынкина, содержащего заданное семейство множеств.</span><span class="lv">3 мин</span></summary><div class="body">
+<ol>
+<li>Пересечение непустого семейства классов Дынкина является классом Дынкина: каждое из трех условий (есть $\Omega$, разность вложенных, возрастающее объединение) выполнено в каждом классе, значит и в пересечении.</li>
+<li>Классы Дынкина, содержащие $\mathscr{C}$, существуют ($2^\Omega$). Их пересечение $d(\mathscr{C})$ содержит $\mathscr{C}$ и лежит в любом таком классе.</li>
+</ol>
+<p class="trap">Дословно как вопрос 6. Отметить: $d(\mathscr{C})\subset\sigma(\mathscr{C})$, потому что σ-алгебра является классом Дынкина.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="15" aria-label="Выучил 15"></label><details id="p15"><summary><span class="n">15</span><span class="qt">Докажите, что класс Дынкина, замкнутый относительно конечных пересечений, является σ-алгеброй.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>$\Omega\in\mathscr{D}$; дополнение: $A\subset\Omega$, поэтому $\Omega\setminus A\in\mathscr{D}$.</li>
+<li>Конечные объединения: $A\cup B=\Omega\setminus((\Omega\setminus A)\cap(\Omega\setminus B))$, по индукции для любого конечного числа.</li>
+<li>Счетные: $B_n=\bigcup_{j\le n}A_j\in\mathscr{D}$ возрастают, $\bigcup_j A_j=\bigcup_n B_n\in\mathscr{D}$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="16" aria-label="Выучил 16"></label><details id="p16"><summary><span class="n">16</span><span class="qt">Сформулируйте и докажите теорему Дынкина.</span><span class="lv h">12 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> Если $\mathscr{C}$ замкнуто относительно конечных пересечений, то $\sigma(\mathscr{C})=d(\mathscr{C})$.</p>
+<p class="idea"><b>Идея.</b> $d(\mathscr{C})\subset\sigma(\mathscr{C})$ всегда. Достаточно показать, что $\mathscr{D}=d(\mathscr{C})$ замкнут относительно пересечений: тогда по вопросу 15 он σ-алгебра, содержит $\mathscr{C}$, значит $\sigma(\mathscr{C})\subset\mathscr{D}$. Пересечения ловим вспомогательными классами $\mathscr{D}_E$ в два прохода.</p>
+<ol>
+<li>Для $E\in\mathscr{D}$ положим $\mathscr{D}_E=\{A\in\mathscr{D}: A\cap E\in\mathscr{D}\}$. Это класс Дынкина: $\Omega\cap E=E\in\mathscr{D}$; если $B\subset A$ из $\mathscr{D}_E$, то $(A\setminus B)\cap E=(A\cap E)\setminus(B\cap E)\in\mathscr{D}$; если $A_j$ возрастают, то $A_j\cap E$ возрастают и $(\bigcup A_j)\cap E=\bigcup(A_j\cap E)\in\mathscr{D}$.</li>
+<li>Первый проход, $E=C\in\mathscr{C}$: для $C'\in\mathscr{C}$ имеем $C'\cap C\in\mathscr{C}\subset\mathscr{D}$, значит $\mathscr{C}\subset\mathscr{D}_C$. По минимальности $\mathscr{D}\subset\mathscr{D}_C$. Итог: $D\cap C\in\mathscr{D}$ для всех $D\in\mathscr{D}$, $C\in\mathscr{C}$.</li>
+<li>Второй проход, $E=D\in\mathscr{D}$: по итогу п.2 $C\cap D\in\mathscr{D}$ для всех $C\in\mathscr{C}$, то есть $\mathscr{C}\subset\mathscr{D}_D$. По минимальности $\mathscr{D}\subset\mathscr{D}_D$: $A\cap D\in\mathscr{D}$ для любых $A,D\in\mathscr{D}$.</li>
+<li>Применяем вопрос 15.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> почему нельзя сразу взять $E\in\mathscr{D}$ (мы не знаем, что $\mathscr{C}\subset\mathscr{D}_E$, пока не сделан первый проход). Где использована замкнутость $\mathscr{C}$ (п.2).</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="17" aria-label="Выучил 17"></label><details id="p17"><summary><span class="n">17</span><span class="qt">Докажите теорему единственности для двух конечных мер одинаковой полной массы, совпадающих на порождающем семействе, замкнутом относительно конечных пересечений.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>По вопросу 13 $\mathscr{D}=\{A:\mu(A)=\nu(A)\}$ класс Дынкина (нужны конечность и $\mu(\Omega)=\nu(\Omega)$).</li>
+<li>$\mathscr{C}\subset\mathscr{D}$, значит по теореме Дынкина $\mathscr{A}=\sigma(\mathscr{C})=d(\mathscr{C})\subset\mathscr{D}$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> без замкнутости неверно (пример из вопроса 13: $\mathscr{C}=\{\{1,2\},\{1,3\}\}$ порождает $2^\Omega$, меры на нем совпадают, но $\mu\ne\nu$). Замкнутость достаточно проверять «с точностью до пустого множества»: добавить $\varnothing$ в $\mathscr{C}$.</p>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="18" aria-label="Выучил 18"></label><details id="p18"><summary><span class="n">18</span><span class="qt">Докажите теорему единственности мер в σ-конечном случае.</span><span class="lv h">8 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $\mathscr{C}$ замкнуто относительно пересечений, $\sigma(\mathscr{C})=\mathscr{A}$, $\mu=\nu$ на $\mathscr{C}$, и есть возрастающие $C_j\in\mathscr{C}$ с $\mu(C_j)\lt+\infty$, $\bigcup C_j=\Omega$. Тогда $\mu=\nu$.</p>
+<ol>
+<li>$\mu_j(A)=\mu(A\cap C_j)$, $\nu_j(A)=\nu(A\cap C_j)$: конечные меры, $\mu_j(\Omega)=\mu(C_j)=\nu(C_j)=\nu_j(\Omega)$.</li>
+<li>Для $C\in\mathscr{C}$: $C\cap C_j\in\mathscr{C}$, поэтому $\mu_j(C)=\nu_j(C)$. По вопросу 17 $\mu_j=\nu_j$.</li>
+<li>Для $A\in\mathscr{A}$ множества $A\cap C_j$ возрастают к $A$, по непрерывности снизу $\mu(A)=\lim\mu_j(A)=\lim\nu_j(A)=\nu(A)$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> почему $C_j$ из $\mathscr{C}$, а не просто σ-конечность. Контрпример: $\mu(A)=|A\cap\mathbb{Q}|$, $\nu=2\mu$, совпадают ($=+\infty$) на всех $(a,b]$, но $\mu(\{0\})=1\ne 2$.</p>
+</div></details></div>
+
+<h3 class="grp">Меры на прямой, мера Лебега</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="19" aria-label="Выучил 19"></label><details id="p19"><summary><span class="n">19</span><span class="qt">Пусть $\mu$ конечная борелевская мера на $\mathbb{R}$. Докажите монотонность и непрерывность справа функции $F_\mu(x)=\mu((-\infty,x])$. Найдите ее пределы на бесконечностях и выразите через нее меру полуинтервала.</span><span class="lv">6 мин</span></summary><div class="body">
+<ol>
+<li>$a\lt b$: $(-\infty,a]\subset(-\infty,b]$, по монотонности $F_\mu(a)\le F_\mu(b)\le\mu(\mathbb{R})$; по формуле разности $\mu((a,b])=F_\mu(b)-F_\mu(a)$.</li>
+<li>Для монотонной функции предел достаточно считать по одной монотонной последовательности.</li>
+<li>Справа: $F_\mu(x+1/n)=\mu((-\infty,x+1/n])\to\mu(\bigcap_n(-\infty,x+1/n])=\mu((-\infty,x])$ (непрерывность сверху, мера конечна).</li>
+<li>$\lim_{-\infty}$: $\bigcap_n(-\infty,-n]=\varnothing$, предел $0$. $\lim_{+\infty}$: $\bigcup_n(-\infty,n]=\mathbb{R}$, предел $\mu(\mathbb{R})$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> почему непрерывна справа, а не слева (слева получаем $\mu((-\infty,x))$, вопрос 20).</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="20" aria-label="Выучил 20"></label><details id="p20"><summary><span class="n">20</span><span class="qt">Пусть $\mu$ конечная борелевская мера на прямой. Докажите, что скачок $F_\mu$ в точке равен мере этой точки и что множество точек разрыва $F_\mu$ не более чем счетно.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>$F_\mu(x-)=\lim\mu((-\infty,x-1/n])=\mu(\bigcup_n(-\infty,x-1/n])=\mu((-\infty,x))$ (непрерывность снизу).</li>
+<li>$\{x\}=(-\infty,x]\setminus(-\infty,x)$, поэтому $\mu(\{x\})=F_\mu(x)-F_\mu(x-)$.</li>
+<li>$F_\mu$ непрерывна справа, значит разрыв в $x$ равносилен $\mu(\{x\})\gt 0$.</li>
+<li>Одноточечные множества попарно не пересекаются, по вопросу 11 таких точек не более чем счетно.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="21" aria-label="Выучил 21"></label><details id="p21"><summary><span class="n">21</span><span class="qt">Докажите, что конечные борелевские меры на прямой совпадают, если их функции $F_\mu$ и $F_\nu$ совпадают на всюду плотном множестве.</span><span class="lv">6 мин</span></summary><div class="body">
+<ol>
+<li>Для любого $x$ берем $x_n\in D\cap(x,x+1/n)$. По непрерывности справа $F_\mu(x)=\lim F_\mu(x_n)=\lim F_\nu(x_n)=F_\nu(x)$. Значит $F_\mu=F_\nu$ всюду.</li>
+<li>$\mu(\mathbb{R})=\lim_{+\infty}F_\mu=\lim_{+\infty}F_\nu=\nu(\mathbb{R})$.</li>
+<li>$\mathscr{C}=\{(-\infty,x]\}$ замкнуто относительно пересечений: $(-\infty,x]\cap(-\infty,y]=(-\infty,\min\{x,y\}]$, и порождает $\mathscr{B}(\mathbb{R})$. Единственность для конечных мер.</li>
+<li>Следствие: достаточно совпадения в общих точках непрерывности. Их дополнение не более чем счетно, а любой интервал несчетен, поэтому они всюду плотны.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="22" aria-label="Выучил 22"></label><details id="p22"><summary><span class="n">22</span><span class="qt">Постройте меру Лебега на $\mathscr{B}(\mathbb{R})$ с помощью функции $F(x)=x$. Докажите ее единственность и вычислите меру интервалов, полуинтервалов и отрезков.</span><span class="lv h">15 мин</span></summary><div class="body">
+<p class="idea"><b>Идея.</b> Есть теорема: для любой неубывающей непрерывной справа $F$ существует единственная мера $\mu_F$ на $\mathscr{B}(\mathbb{R})$ с $\mu_F((a,b])=F(b)-F(a)$. Берем $F(x)=x$, $\lambda=\mu_F$.</p>
+<ol>
+<li>Точки: $\lambda(\{x\})\le\lambda((x-1/n,x])=1/n$, значит $\lambda(\{x\})=0$.</li>
+<li>Вычитая и добавляя точки: $\lambda((a,b))=\lambda((a,b])-\lambda(\{b\})=b-a$, так же $[a,b)$ и $[a,b]$.</li>
+<li>Единственность при условии $\mu([a,b])=b-a$: $\mu(\{x\})\le\mu([x,x+1/n])=1/n$, значит $\mu((a,b])=\mu([a,b])-\mu(\{a\})=b-a$, и $\mu=\lambda$ по единственности $\mu_F$.</li>
+<li>Единственность $\mu_F$ сама: $\mathscr{C}=\{(a,b]\}\cup\{\varnothing\}$ замкнуто относительно пересечений, порождает $\mathscr{B}(\mathbb{R})$, $C_n=(-n,n]$ возрастают, мера конечна. σ-конечный случай единственности.</li>
+</ol>
+<details><summary style="padding:4px 0;color:var(--red)">Схема построения $\mu_F$, если попросят</summary>
+<ol>
+<li>$\mu_F(A)=\inf\{\sum_j(F(b_j)-F(a_j)): A\subset\bigcup_j(a_j,b_j]\}$. Сразу: $\mu_F(\varnothing)=0$, монотонность, счетная полуаддитивность (покрытия с запасом $\varepsilon/2^j$).</li>
+<li>Ключевая лемма: $\mu_F(A)=\mu_F(A\cap(-\infty,x])+\mu_F(A\setminus(-\infty,x])$: каждый полуинтервал покрытия точка $x$ режет на два, суммы складываются.</li>
+<li>Множества $B$ с условием $\mu_F(A)=\mu_F(A\cap B)+\mu_F(A\setminus B)$ для всех $A$ образуют σ-алгебру, на которой $\mu_F$ счетно-аддитивна. Она содержит лучи, значит это вся $\mathscr{B}(\mathbb{R})$.</li>
+<li>$\mu_F((a,b])\ge F(b)-F(a)$: компактность отрезка $[a+\delta,b]$ плюс непрерывность $F$ справа (расширяем $(a_j,b_j]$ до интервалов $(a_j,b_j+\delta_j)$ с запасом $\varepsilon/2^j$).</li>
+</ol></details>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="23" aria-label="Выучил 23"></label><details id="p23"><summary><span class="n">23</span><span class="qt">Докажите, что мера Лебега на R является σ-конечной и что мера любого не более чем счетного подмножества прямой равна нулю.</span><span class="lv">3 мин</span></summary><div class="body">
+<ol>
+<li>$\mathbb{R}=\bigcup_n[-n,n]$, $\lambda([-n,n])=2n\lt+\infty$.</li>
+<li>Счетное $E=\bigcup\{x_k\}$ борелевское (точки замкнуты), $\lambda(\{x\})=0$ (вопрос 22), по σ-аддитивности $\lambda(E)=0$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> верно ли, что несчетное множество имеет положительную меру. Нет: канторово множество, $\lambda(K)\le(2/3)^j$ для всех $j$.</p>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="24" aria-label="Выучил 24"></label><details id="p24"><summary><span class="n">24</span><span class="qt">Докажите, что мера Лебега инвариантна относительно сдвигов и что это свойство вместе с нормировкой $\mu([0,1])=1$ однозначно определяет ее на $\mathscr{B}(\mathbb{R})$.</span><span class="lv h">12 мин</span></summary><div class="body">
+<ol>
+<li>Сдвиг борелевского множества борелевский: множества $A$, у которых все сдвиги борелевские, образуют σ-алгебру и содержат открытые.</li>
+<li>Инвариантность: $\eta_x(A)=\lambda(A+x)$ является мерой (сдвиг сохраняет непересекаемость и объединения), $\eta_x([a,b])=\lambda([a+x,b+x])=b-a$, значит $\eta_x=\lambda$ по единственности.</li>
+<li>Обратно: $\mu$ инвариантна, $\mu([0,1])=1$. Все точки имеют одну меру $c=\mu(\{0\})$. Если $c\gt 0$, то $\mu(\mathbb{Q}\cap[0,1])=+\infty\gt 1$. Значит $c=0$ и $\mu((0,1])=1$.</li>
+<li>$(0,1]=\bigsqcup_{k=0}^{n-1}\big((0,1/n]+k/n\big)$, поэтому $\mu((0,1/n])=1/n$; так же $\mu((0,m/n])=m/n$, то есть $\mu((0,q])=q$ для рациональных $q\gt 0$.</li>
+<li>Для $t\gt 0$ берем рациональные $q_n\downarrow t$, по непрерывности сверху (меры конечны) $\mu((0,t])=t$.</li>
+<li>$\mu((a,b])=\mu((0,b-a]+a)=b-a$, значит $\mu=\lambda$.</li>
+</ol>
+</div></details></div>
+
+<h3 class="grp">Измеримые функции</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="25" aria-label="Выучил 25"></label><details id="p25"><summary><span class="n">25</span><span class="qt">Докажите, что для проверки измеримости функции достаточно проверить измеримость прообразов множеств из порождающего семейства.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>Прообраз сохраняет операции: $f^{-1}(E\setminus B)=A\setminus f^{-1}(B)$, $f^{-1}(\bigcup B_j)=\bigcup f^{-1}(B_j)$, $f^{-1}(E)=A$.</li>
+<li>Поэтому $\mathscr{M}=\{B\subset E: f^{-1}(B)\in\mathscr{A}\}$ σ-алгебра.</li>
+<li>Если $\mathscr{N}\subset\mathscr{M}$ и $\sigma(\mathscr{N})=\mathscr{B}([-\infty,+\infty])$, то $\mathscr{B}([-\infty,+\infty])\subset\mathscr{M}$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="26" aria-label="Выучил 26"></label><details id="p26"><summary><span class="n">26</span><span class="qt">Докажите критерий измеримости функции через множества $\{f\le t\}$.</span><span class="lv">3 мин</span></summary><div class="body">
+<ol>
+<li>$\{\omega\in A: f(\omega)\le t\}=f^{-1}([-\infty,t])$, а $[-\infty,t]$ борелевское: необходимость.</li>
+<li>Множества $[-\infty,t]$, $t\in\mathbb{R}$, порождают $\mathscr{B}([-\infty,+\infty])$ (вопрос 9), по вопросу 25 достаточность.</li>
+<li>Так же для $\{f\lt t\}$, $\{f\ge t\}$, $\{f\gt t\}$: прообразы $[-\infty,t)$, $[t,+\infty]$, $(t,+\infty]$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="27" aria-label="Выучил 27"></label><details id="p27"><summary><span class="n">27</span><span class="qt">Докажите, что измеримость функции равносильна измеримости всех ее сужений на элементы конечного или счетного измеримого разбиения.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>$(f|_{A_j})^{-1}(B)=f^{-1}(B)\cap A_j$ и $f^{-1}(B)=\bigcup_j\big(f^{-1}(B)\cap A_j\big)$.</li>
+<li>⇒: пересечение двух множеств из $\mathscr{A}$. ⇐: не более чем счетное объединение множеств из $\mathscr{A}$.</li>
+<li>Следствия: сужение на измеримое подмножество измеримо; склейка измеримых функций измерима; продолжение нулем $\tilde f$ измеримо.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="28" aria-label="Выучил 28"></label><details id="p28"><summary><span class="n">28</span><span class="qt">Докажите, что отображение со значениями в $\mathbb{R}^d$ измеримо тогда и только тогда, когда измеримы все его координатные функции.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>⇒: $\{f_j\le t\}=F^{-1}(\{x: x_j\le t\})$, полупространство замкнуто, значит борелевское.</li>
+<li>⇐: $F^{-1}\big((-\infty,b_1]\times\dots\times(-\infty,b_d]\big)=\bigcap_j\{f_j\le b_j\}\in\mathscr{A}$.</li>
+<li>$\{B\subset\mathbb{R}^d: F^{-1}(B)\in\mathscr{A}\}$ σ-алгебра (как в вопросе 25), содержит порождающие $\mathscr{B}(\mathbb{R}^d)$, значит содержит ее.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="29" aria-label="Выучил 29"></label><details id="p29"><summary><span class="n">29</span><span class="qt">Докажите, что композиция борелевской функции с измеримым отображением измерима.</span><span class="lv">2 мин</span></summary><div class="body">
+<ol>
+<li>$F: A\to\mathbb{R}^d$ измеримо, $F(A)\subset D\in\mathscr{B}(\mathbb{R}^d)$, $g: D\to[-\infty,+\infty]$ борелевская.</li>
+<li>$(g\circ F)^{-1}(B)=F^{-1}(g^{-1}(B))$; $g^{-1}(B)\in\mathscr{B}(\mathbb{R}^d)$, затем $F^{-1}(\cdot)\in\mathscr{A}$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> пример борелевской функции. Любая непрерывная: $\{g\lt t\}=U\cap D$, где $U$ объединение открытых шаров вокруг точек с $g(x)\lt t$.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="30" aria-label="Выучил 30"></label><details id="p30"><summary><span class="n">30</span><span class="qt">Докажите измеримость линейной комбинации и произведения вещественных измеримых функций, модуля измеримой функции и частного.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>$F=(f,g): A\to\mathbb{R}^2$ измеримо (вопрос 28).</li>
+<li>$(x,y)\mapsto\alpha x+\beta y$, $xy$, $|x|$ непрерывны, значит борелевские; композиция (вопрос 29).</li>
+<li>Частное: $A_0=\{g\ne 0\}=g^{-1}(\mathbb{R}\setminus\{0\})\in\mathscr{A}$. $F|_{A_0}$ измеримо и принимает значения в открытом $D=\{y\ne 0\}$, где $x/y$ непрерывна.</li>
+</ol>
+<p class="trap">Здесь функции вещественные: со значениями $\pm\infty$ сумма может быть не определена.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="31" aria-label="Выучил 31"></label><details id="p31"><summary><span class="n">31</span><span class="qt">Докажите, что для измеримых функций $f,g$ множества $\{f\lt g\}$, $\{f=g\}$ и $\{f\le g\}$ измеримы.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>$\{f\lt g\}=\bigcup_{r\in\mathbb{Q}}\big(\{f\lt r\}\cap\{r\lt g\}\big)$: между различными элементами $[-\infty,+\infty]$ есть рациональное.</li>
+<li>$\{f\le g\}=A\setminus\{g\lt f\}$.</li>
+<li>$\{f=g\}=\{f\le g\}\setminus\{f\lt g\}$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="32" aria-label="Выучил 32"></label><details id="p32"><summary><span class="n">32</span><span class="qt">Докажите измеримость минимума и максимума, инфимума, супремума, нижнего и верхнего пределов последовательности измеримых функций. Обоснуйте измеримость множества существования предела и самого предела на нем.</span><span class="lv">7 мин</span></summary><div class="body">
+<ol>
+<li>Для счетного $I$: $\{\sup_i\varphi_i\le t\}=\bigcap_i\{\varphi_i\le t\}$, $\{\inf_i\varphi_i\lt t\}=\bigcup_i\{\varphi_i\lt t\}$. При $I=\{1,2\}$ это max и min.</li>
+<li>$\liminf f_n=\sup_k\inf_{n\ge k}f_n$, $\limsup f_n=\inf_k\sup_{n\ge k}f_n$: дважды п.1.</li>
+<li>$B=\{\liminf f_n=\limsup f_n\}\in\mathscr{A}$ по вопросу 31.</li>
+<li>На $B$ предел равен limsup: $\{\omega\in B:\lim f_n\le t\}=B\cap\{\limsup f_n\le t\}$.</li>
+</ol>
+<p class="trap">Следствие: $f^+=\max\{f,0\}$, $f^-=\max\{-f,0\}$, $|f|$ измеримы.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="33" aria-label="Выучил 33"></label><details id="p33"><summary><span class="n">33</span><span class="qt">Докажите измеримость суммы и произведения двух измеримых функций со значениями в [0, +∞], а также суммы ряда неотрицательных измеримых функций.</span><span class="lv">7 мин</span></summary><div class="body">
+<ol>
+<li>Сумма: если $f+g\lt t$, то оба конечны и $f\lt r\lt t-g$ для рационального $r$. $\{f+g\lt t\}=\bigcup_{r\in\mathbb{Q}}\{f\lt r\}\cap\{g\lt t-r\}$.</li>
+<li>Произведение ($0\cdot\infty=0$): при $t\le 0$ множество $\{fg\lt t\}$ пусто. При $t\gt 0$ оно равно $\{f=0\}\cup\{g=0\}\cup\bigcup_{r\in\mathbb{Q},r\gt 0}\big(\{f\lt r\}\cap\{g\lt t/r\}\big)$.</li>
+<li>Ряд: частичные суммы $S_n$ измеримы, не убывают, $\sum f_k=\sup_n S_n$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="34" aria-label="Выучил 34"></label><details id="p34"><summary><span class="n">34</span><span class="qt">Докажите, что любая неотрицательная измеримая функция есть поточечный предел неубывающей последовательности неотрицательных простых измеримых функций.</span><span class="lv h">8 мин</span></summary><div class="body">
+<p class="idea"><b>Идея.</b> Округлять вниз до сетки шага $2^{-n}$ и обрезать на уровне $n$: $\varphi_n(x)=\min\{n,\lfloor 2^nx\rfloor/2^n\}$, $\varphi_n(+\infty)=n$, $f_n=\varphi_n(f)$.</p>
+<ol>
+<li>Простая и измеримая: значения $k/2^n$, $\{f_n=k/2^n\}=\{k/2^n\le f\lt(k+1)/2^n\}$ при $k\lt n2^n$ и $\{f_n=n\}=\{f\ge n\}$, все измеримо по критерию уровней.</li>
+<li>Монотонность: $\lfloor 2y\rfloor\ge 2\lfloor y\rfloor$, поэтому $\lfloor 2^{n+1}x\rfloor/2^{n+1}\ge\lfloor 2^nx\rfloor/2^n$, а обрезка $n\le n+1$.</li>
+<li>Сходимость: при $n\ge x$ имеем $0\le x-\varphi_n(x)\lt 2^{-n}$; при $x=+\infty$: $\varphi_n=n\to+\infty$.</li>
+</ol>
+<p class="trap">Нарисуй картинку лестницы: это проще запомнить, чем формулу.</p>
+</div></details></div>
+
+<h3 class="grp">Построение интеграла</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="35" aria-label="Выучил 35"></label><details id="p35"><summary><span class="n">35</span><span class="qt">Определите интеграл неотрицательной простой функции. Докажите независимость определения от представления функции, линейность с неотрицательными коэффициентами и монотонность интеграла.</span><span class="lv">8 мин</span></summary><div class="body">
+<p><b>Определение.</b> $f=\sum_j a_j\chi_{A_j}$, $a_j\in[0,+\infty)$, $A_1,\dots,A_m$ разбиение $(\Omega,\mathscr{A})$: $\int f\,d\mu=\sum_j a_j\mu(A_j)$, $0\cdot(+\infty)=0$.</p>
+<ol>
+<li>Корректность: второе представление $\sum_k b_k\chi_{B_k}$. Если $A_j\cap B_k\ne\varnothing$, то $a_j=b_k$; если пусто, мера $0$. Всегда $a_j\mu(A_j\cap B_k)=b_k\mu(A_j\cap B_k)$. Суммируем двойную сумму двумя способами, используя $\mu(A_j)=\sum_k\mu(A_j\cap B_k)$.</li>
+<li>$\int\alpha f=\alpha\int f$: представление $\sum\alpha a_j\chi_{A_j}$.</li>
+<li>Сумма: общее измельчение $A_j\cap B_k$, на нем $f+g=a_j+b_k$, раскрываем скобки.</li>
+<li>Монотонность: $f\le g$, тогда $g-f$ простая неотрицательная, $\int g=\int f+\int(g-f)\ge\int f$.</li>
+</ol>
+<p class="trap"><b>Пример:</b> $\int\chi_A\,d\mu=\mu(A)$, даже если $\mu(\Omega\setminus A)=+\infty$.</p>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="36" aria-label="Выучил 36"></label><details id="p36"><summary><span class="n">36</span><span class="qt">Пусть $f_n$ и $g$ неотрицательные простые измеримые функции и $f_n\uparrow f\ge g$. Докажите, что $\lim_n\int f_n\,d\mu\ge\int g\,d\mu$.</span><span class="lv h">10 мин</span></summary><div class="body">
+<p class="idea"><b>Идея.</b> $f_n$ может так и не догнать $g$, поэтому сравниваем с $(1-\varepsilon)g$ и используем непрерывность меры снизу.</p>
+<ol>
+<li>Предел $\int f_n$ существует: интегралы не убывают.</li>
+<li>$g=\sum_j b_j\chi_{B_j}$, $0\lt\varepsilon\lt 1$, $B_{n,j}=\{\omega\in B_j: f_n(\omega)\ge(1-\varepsilon)b_j\}$: измеримы, возрастают по $n$.</li>
+<li>$\bigcup_n B_{n,j}=B_j$: при $b_j=0$ все равны $B_j$; при $b_j\gt 0$: $\lim f_n\ge b_j\gt(1-\varepsilon)b_j$.</li>
+<li>$f_n\ge\sum_j(1-\varepsilon)b_j\chi_{B_{n,j}}$, поэтому $\int f_n\ge(1-\varepsilon)\sum_j b_j\mu(B_{n,j})$.</li>
+<li>$n\to\infty$, непрерывность снизу: $\lim\int f_n\ge(1-\varepsilon)\int g$. Затем $\varepsilon\to 0$ (если $\int g=+\infty$, справа $+\infty$ при любом $\varepsilon$).</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="37" aria-label="Выучил 37"></label><details id="p37"><summary><span class="n">37</span><span class="qt">Докажите, что интеграл неотрицательной измеримой функции на измеримом множестве равен пределу интегралов любой последовательности неотрицательных простых измеримых функций, возрастающей к ней.</span><span class="lv h">6 мин</span></summary><div class="body">
+<p><b>Определение.</b> $\int f\,d\mu=\sup\{\int g\,d\mu: g\text{ простая измеримая}, 0\le g\le f\}$; $\int_A f\,d\mu=\int\tilde f\,d\mu$.</p>
+<ol>
+<li>Переходом к продолжениям нулем считаем $A=\Omega$.</li>
+<li>≥: $f_n\le f$, поэтому $\int f_n\le\int f$ (по определению супремума), значит $\lim\int f_n\le\int f$.</li>
+<li>≤: для любой простой $0\le g\le f$ имеем $\lim f_n=f\ge g$, по вопросу 36 $\int g\le\lim\int f_n$. Берем sup по $g$.</li>
+</ol>
+<p class="trap">Отметить: для простой $f$ новое определение совпадает со старым (sup достигается при $g=f$).</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="38" aria-label="Выучил 38"></label><details id="p38"><summary><span class="n">38</span><span class="qt">Докажите аддитивность, положительную однородность и монотонность интеграла неотрицательных измеримых функций.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>Монотонность прямо из определения: если $f\le g$, множество простых под $f$ содержится в множестве простых под $g$.</li>
+<li>Берем простые $f_n\uparrow f$, $g_n\uparrow g$ (вопрос 34). Тогда $\alpha f_n\uparrow\alpha f$, $f_n+g_n\uparrow f+g$, тоже простые.</li>
+<li>По вопросу 37 и линейности для простых: $\int(f+g)=\lim\int(f_n+g_n)=\lim(\int f_n+\int g_n)=\int f+\int g$. Так же $\alpha f$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="39" aria-label="Выучил 39"></label><details id="p39"><summary><span class="n">39</span><span class="qt">Пусть $f_1-f_2=g_1-g_2$, где все четыре функции неотрицательны, конечнозначны и интегрируемы. Докажите, что $\int f_1\,d\mu-\int f_2\,d\mu=\int g_1\,d\mu-\int g_2\,d\mu$.</span><span class="lv">2 мин</span></summary><div class="body">
+<ol>
+<li>Функции конечны, поэтому можно переносить: $f_1+g_2=f_2+g_1$.</li>
+<li>Аддитивность: $\int f_1+\int g_2=\int f_2+\int g_1$.</li>
+<li>Все интегралы конечны, переносим обратно.</li>
+</ol>
+<p class="trap">Смысл: интеграл не зависит от способа записать $f$ как разность двух неотрицательных.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="40" aria-label="Выучил 40"></label><details id="p40"><summary><span class="n">40</span><span class="qt">Докажите линейность и монотонность интеграла Лебега для интегрируемых вещественных функций.</span><span class="lv">7 мин</span></summary><div class="body">
+<ol>
+<li>$\alpha\gt 0$: $(\alpha f)^\pm=\alpha f^\pm$. $\alpha\lt 0$: $(\alpha f)^+=-\alpha f^-$, $(\alpha f)^-=-\alpha f^+$.</li>
+<li>Интегрируемость суммы: $(f+g)^\pm\le f^\pm+g^\pm$.</li>
+<li>$(f+g)^+-(f+g)^-=(f^++g^+)-(f^-+g^-)$, по вопросу 39 и аддитивности получаем $\int(f+g)=\int f+\int g$.</li>
+<li>Монотонность: $g-f\ge 0$ интегрируема, $\int(g-f)\ge 0$, по линейности $\int g-\int f\ge 0$.</li>
+</ol>
+</div></details></div>
+
+<h3 class="grp">Свойства интеграла</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="41" aria-label="Выучил 41"></label><details id="p41"><summary><span class="n">41</span><span class="qt">Докажите, что измеримая функция интегрируема тогда и только тогда, когда интегрируем ее модуль, и что модуль интеграла не превосходит интеграла от модуля.</span><span class="lv">3 мин</span></summary><div class="body">
+<ol>
+<li>$|f|=f^++f^-$, по аддитивности $\int|f|=\int f^++\int f^-$: конечно ровно тогда, когда оба конечны.</li>
+<li>$|\int f|=|\int f^+-\int f^-|\le\int f^++\int f^-=\int|f|$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="42" aria-label="Выучил 42"></label><details id="p42"><summary><span class="n">42</span><span class="qt">Докажите аддитивность интеграла по двум непересекающимся измеримым множествам для неотрицательных и для интегрируемых функций.</span><span class="lv">3 мин</span></summary><div class="body">
+<ol>
+<li>$f\ge 0$: на $A\cup B$ верно $f=f\chi_A+f\chi_B$, аддитивность интеграла.</li>
+<li>Произвольный знак: равенство для $|f|$ дает критерий интегрируемости; затем равенства для $f^+$ и $f^-$ вычитаем (все конечно).</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="43" aria-label="Выучил 43"></label><details id="p43"><summary><span class="n">43</span><span class="qt">Докажите, что интеграл измеримой функции по множеству меры нуль равен нулю. Выведите равенство интегралов функций, совпадающих почти всюду, если хотя бы один интеграл существует.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>Любая простая неотрицательная на $N$ имеет интеграл $\sum a_j\mu(A_j)=0$, ведь $A_j\subset N$. Значит $\int_N f^\pm=0$.</li>
+<li>$f=g$ на $A\setminus N$, $f,g\ge 0$: $\int_A f=\int_{A\setminus N}f+\int_N f=\int_{A\setminus N}g=\int_A g$.</li>
+<li>Общий случай: $f^\pm=g^\pm$ почти всюду, интегралы частей равны, значит интегралы существуют одновременно и равны.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="44" aria-label="Выучил 44"></label><details id="p44"><summary><span class="n">44</span><span class="qt">Докажите монотонность интеграла при неравенстве почти всюду. Выведите интегрируемость ограниченной измеримой функции на множестве конечной меры.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>Заменяем обе функции нулем на множестве меры нуль (интегралы не меняются): $f\le g$ всюду.</li>
+<li>$f^+\le g^+$, $f^-\ge g^-$, вычитаем неравенства интегралов.</li>
+<li>Следствие: $|f|\le g$ почти всюду, $g$ интегрируема, тогда $f$ интегрируема.</li>
+<li>$|f|\le C$ на $A$, $\mu(A)\lt\infty$: $\int_A|f|\le C\mu(A)\lt+\infty$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="45" aria-label="Выучил 45"></label><details id="p45"><summary><span class="n">45</span><span class="qt">Сформулируйте и докажите неравенство Маркова для неотрицательной измеримой функции на пространстве с мерой.</span><span class="lv">3 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $f\ge 0$ измерима, $t\gt 0$, $A_t=\{\omega\in A: f(\omega)\ge t\}$: $\mu(A_t)\le\frac1t\int_{A_t}f\,d\mu\le\frac1t\int_A f\,d\mu$.</p>
+<ol>
+<li>$A_t$ измеримо; на $A$ верно $t\chi_{A_t}\le f\chi_{A_t}\le f$.</li>
+<li>Монотонность: $t\mu(A_t)=\int_A t\chi_{A_t}\le\int_{A_t}f\le\int_A f$. Делим на $t$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="46" aria-label="Выучил 46"></label><details id="p46"><summary><span class="n">46</span><span class="qt">Докажите, что интеграл модуля измеримой функции равен нулю тогда и только тогда, когда функция равна нулю почти всюду.</span><span class="lv">3 мин</span></summary><div class="body">
+<ol>
+<li>⇒: $A_n=\{|f|\ge 1/n\}$, Марков: $\mu(A_n)\le n\int|f|=0$. $\{f\ne 0\}=\bigcup A_n$, мера $0$.</li>
+<li>⇐: $|f|=0$ почти всюду, интеграл как у нуля (вопрос 43).</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="47" aria-label="Выучил 47"></label><details id="p47"><summary><span class="n">47</span><span class="qt">Докажите, что интегрируемая функция конечна почти всюду.</span><span class="lv">2 мин</span></summary><div class="body">
+<ol>
+<li>$A_n=\{|f|\ge n\}\supset\{|f|=+\infty\}$, Марков: $\mu(\{|f|=+\infty\})\le\mu(A_n)\le\frac1n\int|f|\to 0$.</li>
+</ol>
+<p class="trap">Следствие: интегрируемую функцию можно заменить конечнозначной, обнулив на множестве меры нуль.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="48" aria-label="Выучил 48"></label><details id="p48"><summary><span class="n">48</span><span class="qt">Докажите, что для интегрируемых f, g неравенство f ≤ g почти всюду на A равносильно неравенству их интегралов по каждому измеримому подмножеству A. Выведите критерий равенства почти всюду.</span><span class="lv">5 мин</span></summary><div class="body">
+<ol>
+<li>⇒: монотонность (вопрос 44) на каждом $B$.</li>
+<li>⇐: делаем функции конечнозначными; $B=\{f\gt g\}$ измеримо. $0\le\int_B(f-g)=\int_B f-\int_B g\le 0$.</li>
+<li>Значит $\int_B|f-g|=0$, $f-g=0$ почти всюду на $B$ (вопрос 46), но на $B$ она положительна, поэтому $\mu(B)=0$.</li>
+<li>Равенство: применить в обе стороны.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="49" aria-label="Выучил 49"></label><details id="p49"><summary><span class="n">49</span><span class="qt">Докажите формулу для интеграла по мере $\alpha\mu_1+\beta\mu_2$, где $\alpha,\beta\gt 0$. Рассмотрите неотрицательную функцию и установите критерий интегрируемости для функции произвольного знака.</span><span class="lv">6 мин</span></summary><div class="body">
+<ol>
+<li>Стандартная машина. Простая: $\sum a_j(\alpha\mu_1(A_j)+\beta\mu_2(A_j))=\alpha\int f\,d\mu_1+\beta\int f\,d\mu_2$.</li>
+<li>Неотрицательная: простые $f_n\uparrow f$, предел по вопросу 37 для каждой из трех мер.</li>
+<li>Критерий: формула для $|f|$, при $\alpha,\beta\gt 0$ сумма конечна ровно когда оба слагаемых конечны.</li>
+<li>Интегрируемая: формулы для $f^+$, $f^-$, вычитаем.</li>
+</ol>
+</div></details></div>
+
+<h3 class="grp">Предельные теоремы</h3>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="50" aria-label="Выучил 50"></label><details id="p50"><summary><span class="n">50</span><span class="qt">Сформулируйте и докажите теорему о монотонной сходимости для интеграла Лебега.</span><span class="lv h">12 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $f,f_n: A\to[0,+\infty]$ измеримы, почти всюду $f_1\le f_2\le\dots$ и $f_n\to f$. Тогда $\int_A f\,d\mu=\lim\int_A f_n\,d\mu$.</p>
+<ol>
+<li>Сначала «всюду». $\int f_n$ не убывают и $\le\int f$, значит $\lim\int f_n\le\int f$.</li>
+<li>Для каждого $n$ простые $g_{n,k}\uparrow_k f_n$. Положим $h_n=\max\{g_{1,n},\dots,g_{n,n}\}$: простые, не убывают.</li>
+<li>$h_n\le f_n\le f$, так как $g_{j,n}\le f_j\le f_n$ при $j\le n$.</li>
+<li>$h_n\ge g_{j,n}$ при $n\ge j$, предел: $\lim h_n\ge f_j$ для всех $j$, значит $\lim h_n\ge f$. Итак $h_n\uparrow f$.</li>
+<li>Вопрос 37: $\int f=\lim\int h_n\le\lim\int f_n$.</li>
+<li>«Почти всюду»: умножить все на $\chi_{A\setminus N}$, интегралы не меняются.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> зачем неотрицательность. $f_n\equiv-\frac1n$ на $(\mathbb{R},\lambda)$: возрастают к $0$, но $\int f_n=-\infty$ для всех $n$.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="51" aria-label="Выучил 51"></label><details id="p51"><summary><span class="n">51</span><span class="qt">Сформулируйте и докажите теорему Беппо Леви об интеграле суммы ряда неотрицательных измеримых функций.</span><span class="lv">2 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $f_k\ge 0$ измеримы: $\int_A\sum_k f_k\,d\mu=\sum_k\int_A f_k\,d\mu$.</p>
+<ol>
+<li>Частичные суммы $S_n$ измеримы, не убывают, сходятся к $\sum f_k$.</li>
+<li>Теорема о монотонной сходимости и аддитивность: $\int\sum f_k=\lim\int S_n=\lim\sum_{k\le n}\int f_k$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="52" aria-label="Выучил 52"></label><details id="p52"><summary><span class="n">52</span><span class="qt">Докажите счетную аддитивность интеграла по множеству для неотрицательной функции и для интегрируемой функции.</span><span class="lv">4 мин</span></summary><div class="body">
+<ol>
+<li>$A=\bigsqcup A_j$, $f\ge 0$: $f=\sum_j f\chi_{A_j}$ на $A$, Беппо Леви, $\int_A f\chi_{A_j}=\int_{A_j}f$.</li>
+<li>Интегрируемая: для $f^+$ и $f^-$, вычитаем.</li>
+<li>Абсолютная сходимость: $\sum|\int_{A_j}f|\le\sum\int_{A_j}|f|=\int_A|f|\lt+\infty$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="53" aria-label="Выучил 53"></label><details id="p53"><summary><span class="n">53</span><span class="qt">Сформулируйте и докажите лемму Фату.</span><span class="lv">4 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $f_n\ge 0$ измеримы: $\int_A\liminf f_n\,d\mu\le\liminf\int_A f_n\,d\mu$.</p>
+<ol>
+<li>$g_n=\inf_{k\ge n}f_k$ измеримы, не убывают, $g_n\to\liminf f_n$.</li>
+<li>Монотонная сходимость: $\int\liminf f_n=\lim\int g_n$.</li>
+<li>$g_n\le f_n$, поэтому $\int g_n\le\int f_n$, значит $\lim\int g_n\le\liminf\int f_n$.</li>
+</ol>
+<p class="trap"><b>Строгое неравенство:</b> $f_n=n\chi_{(0,1/n)}$ на $[0,1]$: $\int f_n=1$, а $\liminf f_n=0$.</p>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="54" aria-label="Выучил 54"></label><details id="p54"><summary><span class="n">54</span><span class="qt">Сформулируйте и докажите теорему Лебега о мажорируемой сходимости, включая сходимость к нулю интеграла |fn − f|.</span><span class="lv h">10 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $g\ge 0$ интегрируема на $A$; почти всюду $f_n\to f$ и $|f_n|\le g$. Тогда $f,f_n$ интегрируемы, $\int_A f_n\to\int_A f$ и $\int_A|f_n-f|\to 0$.</p>
+<ol>
+<li>$g$ конечна почти всюду. Берем одно $N$ меры нуль, вне которого все выполнено, и обнуляем на $N$: все стало «всюду».</li>
+<li>$|f|\le g$ (предел неравенств), значит все функции интегрируемы.</li>
+<li>Фату для $g+f_n\ge 0$: $\int(g+f)\le\liminf\int(g+f_n)$, вычитаем конечный $\int g$: $\int f\le\liminf\int f_n$.</li>
+<li>Фату для $g-f_n\ge 0$: $\int(g-f)\le\int g-\limsup\int f_n$, значит $\limsup\int f_n\le\int f$.</li>
+<li>Итог: $\limsup\le\int f\le\liminf$.</li>
+<li>$|f_n-f|\to 0$ и $|f_n-f|\le 2g$: применяем доказанное к $|f_n-f|$.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> где нужна интегрируемость $g$ (вычесть $\int g$). Без мажоранты неверно: $n\chi_{(0,1/n)}$.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="55" aria-label="Выучил 55"></label><details id="p55"><summary><span class="n">55</span><span class="qt">Сформулируйте и докажите лемму Шеффе для неотрицательных измеримых функций.</span><span class="lv">5 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $f,f_n\ge 0$, $f_n\to f$ почти всюду, $\int_A f_n\to\int_A f\lt+\infty$. Тогда $\int_A|f_n-f|\to 0$.</p>
+<ol>
+<li>$0\le\min\{f_n,f\}\le f$, $\min\{f_n,f\}\to f$: по теореме Лебега $\int\min\{f_n,f\}\to\int f$.</li>
+<li>При больших $n$ функции $f_n$ интегрируемы, делаем их конечнозначными.</li>
+<li>$|f_n-f|=f_n+f-2\min\{f_n,f\}$, интегрируем: $\to\int f+\int f-2\int f=0$.</li>
+</ol>
+</div></details></div>
+
+<h3 class="grp">Индуцированная мера</h3>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="56" aria-label="Выучил 56"></label><details id="p56"><summary><span class="n">56</span><span class="qt">Дайте определение индуцированной меры и докажите, что она является мерой.</span><span class="lv">3 мин</span></summary><div class="body">
+<p><b>Определение.</b> $f:\Omega\to E$ измеримо: $\mu_f(B)=\mu(f^{-1}(B))$, $B\in\mathscr{E}$.</p>
+<ol>
+<li>$f^{-1}(\varnothing)=\varnothing$, $f^{-1}(E)=\Omega$: $\mu_f(\varnothing)=0$, $\mu_f(E)=\mu(\Omega)$.</li>
+<li>Прообразы непересекающихся не пересекаются, $f^{-1}(\bigcup B_j)=\bigcup f^{-1}(B_j)$: σ-аддитивность.</li>
+</ol>
+<p class="trap"><b>Спросят:</b> сохраняется ли σ-конечность. Нет: $\lambda$ при $f\equiv 0$ дает $\lambda_f(B)=+\infty$ для всех $B\ni 0$.</p>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="57" aria-label="Выучил 57"></label><details id="p57"><summary><span class="n">57</span><span class="qt">Докажите, что образ меры при композиции двух измеримых отображений совпадает с результатом последовательного взятия образов меры.</span><span class="lv">2 мин</span></summary><div class="body">
+<ol>
+<li>$(h\circ f)^{-1}(C)=f^{-1}(h^{-1}(C))\in\mathscr{A}$: композиция измерима.</li>
+<li>$\mu_{h\circ f}(C)=\mu(f^{-1}(h^{-1}(C)))=\mu_f(h^{-1}(C))=(\mu_f)_h(C)$.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="1"><label class="ck"><input type="checkbox" data-k="p" data-i="58" aria-label="Выучил 58"></label><details id="p58"><summary><span class="n">58</span><span class="qt">Сформулируйте и докажите абстрактную формулу замены переменных для интеграла по измеримому множеству, включая условия существования интеграла и интегрируемости.</span><span class="lv h">10 мин</span></summary><div class="body">
+<p><b>Формулировка.</b> $f:\Omega\to E$ измеримо, $B\in\mathscr{E}$, $g: B\to[-\infty,+\infty]$ измерима. Тогда $g(f)$ измерима на $f^{-1}(B)$, интегралы $\int_{f^{-1}(B)}g(f)\,d\mu$ и $\int_B g\,d\mu_f$ существуют одновременно и равны; интегрируемость тоже одновременна.</p>
+<ol>
+<li>Сведение к $B=E$: продолжить $g$ нулем, $\tilde g(f)$ совпадает с $g(f)$ на $f^{-1}(B)$ и равна $0$ вне.</li>
+<li>Индикатор: $\chi_C(f)=\chi_{f^{-1}(C)}$, $\int\chi_C(f)\,d\mu=\mu(f^{-1}(C))=\mu_f(C)=\int\chi_C\,d\mu_f$.</li>
+<li>Простые: линейность.</li>
+<li>Неотрицательные: простые $g_n\uparrow g$, тогда $g_n(f)\uparrow g(f)$, монотонная сходимость с двух сторон.</li>
+<li>Общий: $(g(f))^\pm=g^\pm(f)$, равенства для частей, отсюда одновременное существование и интегрируемость.</li>
+</ol>
+</div></details></div>
+
+<div class="item" data-h="0"><label class="ck"><input type="checkbox" data-k="p" data-i="59" aria-label="Выучил 59"></label><details id="p59"><summary><span class="n">59</span><span class="qt">Докажите, что для вещественной измеримой функции $f$ справедливо равенство $\int_\Omega f\,d\mu=\int_{\mathbb{R}}x\,d\mu_f(x)$, если хотя бы один из интегралов существует. Здесь $\mu_f$ образ меры $\mu$ при $f$.</span><span class="lv">2 мин</span></summary><div class="body">
+<ol>
+<li>В вопросе 58 берем $E=B=\mathbb{R}$, $\mathscr{E}=\mathscr{B}(\mathbb{R})$, $g(x)=x$ (непрерывна, значит борелевская).</li>
+<li>Тогда $g(f)=f$ и $\int_\Omega f\,d\mu=\int_{\mathbb{R}}x\,d\mu_f(x)$.</li>
+</ol>
+<p class="trap">Смысл для теорвера: матожидание считается через распределение.</p>
+</div></details></div>
+
+</div>
+</div>
+</section>
+
+<section class="band" id="defs" style="background:var(--soft)">
+<div class="wrap">
+<h2>Формулировки и определения</h2>
+<p class="lead">Тренажер берет случайную карточку из еще не отмеченных. Сначала скажи ответ вслух, потом открой.</p>
+<div class="flash" id="fl" style="background:var(--bg)">
+<div class="meta" id="flm">Карточка</div>
+<div class="q" id="flq"></div>
+<div class="a" id="fla"></div>
+<div class="ctrl" style="margin-top:12px">
+<button class="pri" id="fShow">Показать ответ</button>
+<button id="fYes">Знаю</button>
+<button id="fNo">Еще повторить</button>
+</div>
+</div>
+<div id="dlist">
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="1" aria-label="Знаю 1"></label><details><summary><span class="n">1</span><span class="qt">Определение условной вероятности события A при условии события B.</span></summary><div class="body">$A,B\in\mathscr{A}$, $\mathbb{P}(B)\gt 0$: $\mathbb{P}(A|B)=\dfrac{\mathbb{P}(A\cap B)}{\mathbb{P}(B)}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="2" aria-label="Знаю 2"></label><details><summary><span class="n">2</span><span class="qt">Формула полной вероятности.</span></summary><div class="body">$D_1,\dots,D_m$ разбиение $(\Omega,\mathscr{A})$ (попарно не пересекаются, в объединении $\Omega$), $\mathbb{P}(D_j)\gt 0$. Тогда $\mathbb{P}(A)=\sum_{j=1}^m\mathbb{P}(A|D_j)\mathbb{P}(D_j)$ для любого $A\in\mathscr{A}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="3" aria-label="Знаю 3"></label><details><summary><span class="n">3</span><span class="qt">Теорема Байеса для гипотез, образующих конечное разбиение.</span></summary><div class="body">$D_1,\dots,D_m$ разбиение, $\mathbb{P}(D_k)\gt 0$, $\mathbb{P}(B)\gt 0$: $\mathbb{P}(D_j|B)=\dfrac{\mathbb{P}(D_j)\mathbb{P}(B|D_j)}{\sum_{k=1}^m\mathbb{P}(D_k)\mathbb{P}(B|D_k)}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="4" aria-label="Знаю 4"></label><details><summary><span class="n">4</span><span class="qt">Независимые и несовместные события. При каком условии два несовместных события независимы?</span></summary><div class="body">Независимы: $\mathbb{P}(A\cap B)=\mathbb{P}(A)\mathbb{P}(B)$ (зависит от меры). Несовместны: $A\cap B=\varnothing$ (от меры не зависит). Несовместные независимы ⇔ $\mathbb{P}(A)=0$ или $\mathbb{P}(B)=0$, так как $0=\mathbb{P}(A)\mathbb{P}(B)$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="5" aria-label="Знаю 5"></label><details><summary><span class="n">5</span><span class="qt">Попарная независимость и независимость в совокупности для конечного семейства событий.</span></summary><div class="body">Попарно: $A_i$ и $A_j$ независимы при всех $i\ne j$. В совокупности: для любого $k$ и любых $1\le j_1\lt\dots\lt j_k\le n$: $\mathbb{P}(A_{j_1}\cap\dots\cap A_{j_k})=\mathbb{P}(A_{j_1})\cdots\mathbb{P}(A_{j_k})$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="6" aria-label="Знаю 6"></label><details><summary><span class="n">6</span><span class="qt">σ-алгебра, измеримое множество, событие, измеримое пространство.</span></summary><div class="body">$\mathscr{A}\subset 2^\Omega$ σ-алгебра, если: $\Omega\in\mathscr{A}$; $C\in\mathscr{A}\Rightarrow\Omega\setminus C\in\mathscr{A}$; $C_j\in\mathscr{A}\Rightarrow\bigcup_{j=1}^\infty C_j\in\mathscr{A}$. Элементы называются измеримыми множествами или событиями. Пара $(\Omega,\mathscr{A})$ измеримое пространство.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="7" aria-label="Знаю 7"></label><details><summary><span class="n">7</span><span class="qt">σ-алгебра, порожденная семейством множеств; след σ-алгебры на подмножестве.</span></summary><div class="body">$\sigma(\mathscr{F})$: минимальная σ-алгебра, содержащая $\mathscr{F}$ (содержит $\mathscr{F}$ и лежит в любой σ-алгебре, содержащей $\mathscr{F}$); равна пересечению всех таких. След на $E\subset\Omega$: $\mathscr{A}_E=\{A\cap E: A\in\mathscr{A}\}$, σ-алгебра на $E$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="8" aria-label="Знаю 8"></label><details><summary><span class="n">8</span><span class="qt">Борелевская σ-алгебра и борелевское множество в $\mathbb{R}^d$.</span></summary><div class="body">$\mathscr{B}(\mathbb{R}^d)$: минимальная σ-алгебра на $\mathbb{R}^d$, содержащая все открытые множества. Ее элементы: борелевские множества.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="9" aria-label="Знаю 9"></label><details><summary><span class="n">9</span><span class="qt">Порождающие семейства борелевской σ-алгебры на прямой и в R^d.</span></summary><div class="body">На $\mathbb{R}$: открытые; замкнутые; лучи $(-\infty,b]$; полуинтервалы $(a,b]$; также $(-\infty,b)$, $[a,+\infty)$, $(a,+\infty)$. В $\mathbb{R}^d$: замкнутые множества; полупространства $\{x: x_j\le c\}$; множества $(-\infty,b_1]\times\dots\times(-\infty,b_d]$; параллелепипеды $(a,b]=(a_1,b_1]\times\dots\times(a_d,b_d]$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="10" aria-label="Знаю 10"></label><details><summary><span class="n">10</span><span class="qt">Расширенная борелевская σ-алгебра и ее элементы.</span></summary><div class="body">$\mathscr{B}([-\infty,+\infty])$: минимальная σ-алгебра на $[-\infty,+\infty]$, содержащая открытые множества $\mathbb{R}$ и множества $[-\infty,a)$, $(a,+\infty]$. Элементы: $B=A\cup I$, $A\in\mathscr{B}(\mathbb{R})$, $I\subset\{-\infty,+\infty\}$. Порождается $[-\infty,b]$, $b\in\mathbb{R}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="11" aria-label="Знаю 11"></label><details><summary><span class="n">11</span><span class="qt">Мера. Пространство с мерой.</span></summary><div class="body">$\mu:\mathscr{A}\to[0,+\infty]$, $\mu(\varnothing)=0$, для попарно непересекающихся $A_j\in\mathscr{A}$: $\mu(\bigcup A_j)=\sum\mu(A_j)$. Тройка $(\Omega,\mathscr{A},\mu)$ пространство с мерой; при $\mu(\Omega)=1$ вероятностное пространство.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="12" aria-label="Знаю 12"></label><details><summary><span class="n">12</span><span class="qt">Конечная, вероятностная, σ-конечная мера. Пример σ-конечной меры бесконечной массы.</span></summary><div class="body">Конечная: $\mu(\Omega)\lt+\infty$. Вероятностная: $\mu(\Omega)=1$. σ-конечная: есть $A_j\in\mathscr{A}$, $\mu(A_j)\lt+\infty$, $\bigcup A_j=\Omega$. Пример: мера Лебега $\lambda$ на $\mathbb{R}$ ($[-n,n]$), считающая мера на $\mathbb{N}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="13" aria-label="Знаю 13"></label><details><summary><span class="n">13</span><span class="qt">Сужение меры на измеримое подмножество.</span></summary><div class="body">$E\in\mathscr{A}$. Ограничение $\mu$ на $\mathscr{A}_E=\{A\in\mathscr{A}: A\subset E\}$ является мерой на $(E,\mathscr{A}_E)$: сужение меры $\mu$ на $E$. Рядом: $\mu_E(A)=\mu(A\cap E)$ мера на всем $\mathscr{A}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="14" aria-label="Знаю 14"></label><details><summary><span class="n">14</span><span class="qt">Монотонность и счетная полуаддитивность меры, мера разности вложенных, мера объединения двух.</span></summary><div class="body">$A\subset B\Rightarrow\mu(A)\le\mu(B)$; если еще $\mu(A)\lt+\infty$, то $\mu(B\setminus A)=\mu(B)-\mu(A)$; при $\mu(A\cap B)\lt+\infty$: $\mu(A\cup B)=\mu(A)+\mu(B)-\mu(A\cap B)$; $\mu(\bigcup A_j)\le\sum\mu(A_j)$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="15" aria-label="Знаю 15"></label><details><summary><span class="n">15</span><span class="qt">Непрерывность меры для возрастающих и убывающих последовательностей.</span></summary><div class="body">$A_j\subset A_{j+1}$: $\mu(\bigcup A_j)=\lim\mu(A_j)$. $A_j\supset A_{j+1}$ и $\mu(A_j)\lt+\infty$ для некоторого $j$: $\mu(\bigcap A_j)=\lim\mu(A_j)$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="16" aria-label="Знаю 16"></label><details><summary><span class="n">16</span><span class="qt">Класс Дынкина и минимальный класс Дынкина, содержащий семейство.</span></summary><div class="body">$\mathscr{D}\subset 2^\Omega$: $\Omega\in\mathscr{D}$; $A,B\in\mathscr{D}$, $B\subset A\Rightarrow A\setminus B\in\mathscr{D}$; возрастающие $A_j\in\mathscr{D}\Rightarrow\bigcup A_j\in\mathscr{D}$. $d(\mathscr{C})$: класс Дынкина, содержащий $\mathscr{C}$ и лежащий в любом классе Дынкина, содержащем $\mathscr{C}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="17" aria-label="Знаю 17"></label><details><summary><span class="n">17</span><span class="qt">Теорема Дынкина.</span></summary><div class="body">Если $\mathscr{C}$ замкнуто относительно конечных пересечений, то $\sigma(\mathscr{C})=d(\mathscr{C})$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="18" aria-label="Знаю 18"></label><details><summary><span class="n">18</span><span class="qt">Достаточные условия единственности конечных и σ-конечных мер по значениям на порождающем семействе.</span></summary><div class="body">$\mathscr{C}$ замкнуто относительно пересечений, $\sigma(\mathscr{C})=\mathscr{A}$, $\mu=\nu$ на $\mathscr{C}$. Конечный случай: $\mu,\nu$ конечны и $\mu(\Omega)=\nu(\Omega)$. σ-конечный: есть возрастающие $C_j\in\mathscr{C}$, $\mu(C_j)=\nu(C_j)\lt+\infty$, $\bigcup C_j=\Omega$. Тогда $\mu=\nu$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="19" aria-label="Знаю 19"></label><details><summary><span class="n">19</span><span class="qt">Функция распределения вероятностной меры на прямой. Мера полуинтервала и масса точки через нее.</span></summary><div class="body">Функция распределения: неубывающая, непрерывная справа $F:\mathbb{R}\to\mathbb{R}$, $\lim_{-\infty}F=0$, $\lim_{+\infty}F=1$. Для вероятностной $\mu$: $F_\mu(x)=\mu((-\infty,x])$. $\mu((a,b])=F_\mu(b)-F_\mu(a)$, $\mu(\{x\})=F_\mu(x)-F_\mu(x-)$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="20" aria-label="Знаю 20"></label><details><summary><span class="n">20</span><span class="qt">Основные свойства функции $F_\mu(x)=\mu((-\infty,x])$ для конечной борелевской меры $\mu$.</span></summary><div class="body">Не убывает, $0\le F_\mu\le\mu(\mathbb{R})$; $\mu((a,b])=F_\mu(b)-F_\mu(a)$; непрерывна справа; $\lim_{-\infty}=0$, $\lim_{+\infty}=\mu(\mathbb{R})$; $F_\mu(x-)=\mu((-\infty,x))$, $\mu(\{x\})=F_\mu(x)-F_\mu(x-)$; точек разрыва не более чем счетно.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="21" aria-label="Знаю 21"></label><details><summary><span class="n">21</span><span class="qt">Взаимно однозначное соответствие между конечными борелевскими мерами на прямой и функциями $F_\mu$.</span></summary><div class="body">$\mu\mapsto F_\mu$: биекция между конечными мерами на $(\mathbb{R},\mathscr{B}(\mathbb{R}))$ и ограниченными неубывающими непрерывными справа $F$ с $\lim_{-\infty}F=0$. При этом $\mu(\mathbb{R})=\lim_{+\infty}F_\mu$, а функции $F$ соответствует $\mu_F$ с $\mu_F((a,b])=F(b)-F(a)$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="22" aria-label="Знаю 22"></label><details><summary><span class="n">22</span><span class="qt">Мера Лебега на $\mathscr{B}(\mathbb{R})$. Мера интервалов и счетных множеств.</span></summary><div class="body">$\lambda$: единственная мера на $(\mathbb{R},\mathscr{B}(\mathbb{R}))$ с $\lambda([a,b])=b-a$ при $a\lt b$. Интервал, полуинтервалы, отрезок: $b-a$. Точка и любое счетное множество: $0$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="23" aria-label="Знаю 23"></label><details><summary><span class="n">23</span><span class="qt">Инвариантность меры относительно сдвигов. Характеризация меры Лебега.</span></summary><div class="body">$\mu(A+x)=\mu(A)$ для всех $A\in\mathscr{B}(\mathbb{R})$, $x\in\mathbb{R}$, где $A+x=\{y+x: y\in A\}$. Мера совпадает с $\lambda$ ⇔ инвариантна относительно сдвигов и $\mu([0,1])=1$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="24" aria-label="Знаю 24"></label><details><summary><span class="n">24</span><span class="qt">Измеримая функция со значениями в расширенной прямой; борелевская функция.</span></summary><div class="body">$A\in\mathscr{A}$, $f: A\to[-\infty,+\infty]$ измерима, если $f^{-1}(B)\in\mathscr{A}$ для всех $B\in\mathscr{B}([-\infty,+\infty])$. Борелевская: измеримая $g: D\to[-\infty,+\infty]$, $D\in\mathscr{B}(\mathbb{R}^d)$, относительно $\mathscr{B}(\mathbb{R}^d)$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="25" aria-label="Знаю 25"></label><details><summary><span class="n">25</span><span class="qt">Критерий измеримости через множества уровня; критерий для отображения в $\mathbb{R}^d$ через координаты.</span></summary><div class="body">$f$ измерима ⇔ $\{f\le t\}\in\mathscr{A}$ для всех $t\in\mathbb{R}$ (то же с $\lt,\ge,\gt$). $F=(f_1,\dots,f_d): A\to\mathbb{R}^d$ измеримо ⇔ все $f_j$ измеримы.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="26" aria-label="Знаю 26"></label><details><summary><span class="n">26</span><span class="qt">Простая функция; запись через индикаторы множеств уровня; условие измеримости.</span></summary><div class="body">$f: A\to\mathbb{R}$ принимает конечное число значений $a_1,\dots,a_m$ (различных). $A_j=\{f=a_j\}$, $f=\sum_j a_j\chi_{A_j}$. Измерима ⇔ все $A_j\in\mathscr{A}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="27" aria-label="Знаю 27"></label><details><summary><span class="n">27</span><span class="qt">Приближение неотрицательной измеримой функции простыми.</span></summary><div class="body">Для измеримой $f: A\to[0,+\infty]$ существуют простые измеримые $f_n: A\to[0,+\infty)$ с $f_1\le f_2\le\dots$ и $f_n(\omega)\to f(\omega)$ при всех $\omega\in A$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="28" aria-label="Знаю 28"></label><details><summary><span class="n">28</span><span class="qt">Интеграл неотрицательной простой функции и произвольной неотрицательной измеримой функции.</span></summary><div class="body">$f=\sum a_j\chi_{A_j}$, $A_j$ разбиение $\Omega$: $\int f\,d\mu=\sum a_j\mu(A_j)$, $0\cdot\infty=0$. Для измеримой $f\ge 0$: $\int f\,d\mu=\sup\{\int g\,d\mu: g$ простая измеримая, $0\le g\le f\}$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="29" aria-label="Знаю 29"></label><details><summary><span class="n">29</span><span class="qt">Интеграл неотрицательной измеримой функции по измеримому множеству.</span></summary><div class="body">$f: A\to[0,+\infty]$, $\int_A f\,d\mu=\int\tilde f\,d\mu$, где $\tilde f=f$ на $A$ и $0$ на $\Omega\setminus A$. Если $f$ задана на всем $\Omega$, это $\int f\chi_A\,d\mu$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="30" aria-label="Знаю 30"></label><details><summary><span class="n">30</span><span class="qt">Положительная и отрицательная части. Когда интеграл существует и когда функция интегрируема?</span></summary><div class="body">$f^+=\max\{f,0\}$, $f^-=\max\{-f,0\}$, $f=f^+-f^-$, $|f|=f^++f^-$. Интеграл существует, если хотя бы один из $\int_A f^\pm\,d\mu$ конечен, и равен $\int_A f^+-\int_A f^-$. Интегрируема, если оба конечны.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="31" aria-label="Знаю 31"></label><details><summary><span class="n">31</span><span class="qt">Что значит «почти всюду на измеримом множестве»? Пример.</span></summary><div class="body">Существует $N\in\mathscr{A}$, $\mu(N)=0$, содержащее все точки $A$, где свойство не выполнено. Пример: $\chi_{\mathbb{Q}}=0$ $\lambda$-почти всюду; $(1-x^2)^n\to 0$ почти всюду на $[0,1]$ (кроме точки $0$).</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="32" aria-label="Знаю 32"></label><details><summary><span class="n">32</span><span class="qt">Критерий интегрируемости через модуль и оценка модуля интеграла.</span></summary><div class="body">Измеримая $f$ интегрируема на $A$ ⇔ $|f|$ интегрируема на $A$; тогда $\big|\int_A f\,d\mu\big|\le\int_A|f|\,d\mu$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="33" aria-label="Знаю 33"></label><details><summary><span class="n">33</span><span class="qt">Неравенство Маркова.</span></summary><div class="body">$f: A\to[0,+\infty]$ измерима, $t\gt 0$: $\mu(\{\omega\in A: f(\omega)\ge t\})\le\frac1t\int_A f\,d\mu$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="34" aria-label="Знаю 34"></label><details><summary><span class="n">34</span><span class="qt">Критерии сравнения и равенства интегрируемых функций почти всюду через интегралы по подмножествам.</span></summary><div class="body">$f,g$ интегрируемы на $A$: $f\le g$ почти всюду на $A$ ⇔ $\int_B f\le\int_B g$ для всех измеримых $B\subset A$. $f=g$ почти всюду ⇔ $\int_B f=\int_B g$ для всех таких $B$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="35" aria-label="Знаю 35"></label><details><summary><span class="n">35</span><span class="qt">Теорема о монотонной сходимости.</span></summary><div class="body">$f,f_n: A\to[0,+\infty]$ измеримы, почти всюду $f_n\le f_{n+1}$ и $f_n\to f$. Тогда $\int_A f\,d\mu=\lim\int_A f_n\,d\mu$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="36" aria-label="Знаю 36"></label><details><summary><span class="n">36</span><span class="qt">Теорема Беппо Леви.</span></summary><div class="body">$f_k: A\to[0,+\infty]$ измеримы: $\int_A\sum_{k=1}^\infty f_k\,d\mu=\sum_{k=1}^\infty\int_A f_k\,d\mu$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="37" aria-label="Знаю 37"></label><details><summary><span class="n">37</span><span class="qt">Лемма Фату.</span></summary><div class="body">$f_n: A\to[0,+\infty]$ измеримы: $\int_A\liminf_{n\to\infty}f_n\,d\mu\le\liminf_{n\to\infty}\int_A f_n\,d\mu$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="38" aria-label="Знаю 38"></label><details><summary><span class="n">38</span><span class="qt">Теорема Лебега о мажорируемой сходимости.</span></summary><div class="body">$g\ge 0$ интегрируема на $A$, $f_n,f$ измеримы, почти всюду $f_n\to f$ и $|f_n|\le g$. Тогда $f_n,f$ интегрируемы, $\int_A f_n\to\int_A f$ и $\int_A|f_n-f|\,d\mu\to 0$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="39" aria-label="Знаю 39"></label><details><summary><span class="n">39</span><span class="qt">Лемма Шеффе.</span></summary><div class="body">$f,f_n: A\to[0,+\infty]$ измеримы, $f_n\to f$ почти всюду и $\int_A f_n\to\int_A f\lt+\infty$. Тогда $\int_A|f_n-f|\,d\mu\to 0$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="40" aria-label="Знаю 40"></label><details><summary><span class="n">40</span><span class="qt">Индуцированная мера (образ меры).</span></summary><div class="body">$f:\Omega\to E$ измеримо ($f^{-1}(B)\in\mathscr{A}$ для $B\in\mathscr{E}$): $\mu_f(B)=\mu(f^{-1}(B))$. Мера на $(E,\mathscr{E})$, $\mu_f(E)=\mu(\Omega)$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="41" aria-label="Знаю 41"></label><details><summary><span class="n">41</span><span class="qt">Образ меры при композиции измеримых отображений.</span></summary><div class="body">$f:\Omega\to E$, $h: E\to F$ измеримы: $h\circ f$ измеримо и $\mu_{h\circ f}=(\mu_f)_h$.</div></details></div>
+<div class="item"><label class="ck"><input type="checkbox" data-k="d" data-i="42" aria-label="Знаю 42"></label><details><summary><span class="n">42</span><span class="qt">Абстрактная формула замены переменных.</span></summary><div class="body">$f:\Omega\to E$ измеримо, $B\in\mathscr{E}$, $g: B\to[-\infty,+\infty]$ измерима. Интегралы существуют одновременно и $\int_{f^{-1}(B)}g(f)\,d\mu=\int_B g\,d\mu_f$; интегрируемость одновременна.</div></details></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="cx">
+<div class="wrap">
+<h2>Контрпримеры для допвопросов</h2>
+<p class="lead">На коллоквиуме чаще всего добивают вопросом «а без этого условия?». Вот готовые ответы.</p>
+<div class="cols">
+<div class="cx">
+<div><b>Попарно, но не в совокупности.</b> 4 равновероятных исхода, $A=\{\omega_1,\omega_2\}$, $B=\{\omega_1,\omega_3\}$, $C=\{\omega_1,\omega_4\}$.</div>
+<div><b>Алгебра, но не σ-алгебра.</b> Бесконечное $\Omega$, множества конечные или с конечным дополнением: $\{\omega_2,\omega_4,\dots\}$ не лежит.</div>
+<div><b>Класс Дынкина, но не σ-алгебра.</b> $\Omega=\{1,2,3,4\}$, множества из двух элементов с равными мерами при $\mu$ равномерной и $\nu(\{1\})=\nu(\{4\})=1/2$.</div>
+<div><b>Непрерывность сверху без конечности.</b> Считающая мера, $A_j=\{n\ge j\}$.</div>
+<div><b>Единственность без замкнутости.</b> $\mathscr{C}=\{\{1,2\},\{1,3\}\}$ в предыдущем примере.</div>
+<div><b>Единственность, если $C_j$ не из $\mathscr{C}$.</b> $\mu(A)=|A\cap\mathbb{Q}|$ и $\nu=2\mu$ на полуинтервалах.</div>
+</div>
+<div class="cx">
+<div><b>Несчетное множество меры нуль.</b> Канторово множество.</div>
+<div><b>Неборелевское множество.</b> Множество Витали (представители классов $x\sim y\iff x-y\in\mathbb{Q}$).</div>
+<div><b>Фату строго.</b> $f_n=n\chi_{(0,1/n)}$ на $[0,1]$: $\int f_n=1$, предел $0$.</div>
+<div><b>Лебег без мажоранты.</b> Тот же $n\chi_{(0,1/n)}$; или $\chi_{[n,n+1]}$ на $\mathbb{R}$ (уходит на бесконечность).</div>
+<div><b>Монотонная сходимость без неотрицательности.</b> $f_n\equiv-1/n$ на $(\mathbb{R},\lambda)$: $\int f_n=-\infty$, предел $0$.</div>
+<div><b>Образ σ-конечной меры не σ-конечен.</b> $\lambda$ при $f\equiv 0$.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="tasks" style="background:var(--soft)">
+<div class="wrap">
+<h2>Задачи</h2>
+<p class="lead">Первые четыре взяты из примера билетов, остальные типовые на те же определения. Реши сам, потом открой решение.</p>
+<div id="zlist">
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З1</span><span class="qt">На $[0,+\infty)$ с борелевской σ-алгеброй и мерой Лебега рассмотрим $T(x)=x^2$. Опишите образ меры Лебега при $T$ и вычислите меру отрезка $[a,b]$ при $0\le a\lt b$.</span></summary><div class="body">
+<p>$\lambda_T(B)=\lambda(\{x\ge 0: x^2\in B\})$. $T^{-1}([a,b])=[\sqrt a,\sqrt b]$, поэтому $\lambda_T([a,b])=\sqrt b-\sqrt a$. Так же $\lambda_T((a,b])=\sqrt b-\sqrt a$ и $\lambda_T(\{y\})=0$.</p>
+<p>Описание: $\lambda_T$ это мера $\mu_F$ на $[0,+\infty)$ с $F(y)=\sqrt y$: она однозначно задается значениями на полуинтервалах (единственность в σ-конечном случае, $C_n=(0,n]$ плюс точка $0$ меры нуль). Мера бесконечна: $\lambda_T([0,+\infty))=+\infty$, но σ-конечна.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З2</span><span class="qt">$f_n(x)=(1-x^2)^n$ на $[0,1]$. Найдите поточечный предел. Возрастает ли последовательность почти всюду? Вычислите интеграл предельной функции по мере Лебега.</span></summary><div class="body">
+<p>При $x=0$: $f_n(0)=1$. При $x\in(0,1]$: $0\le 1-x^2\lt 1$, поэтому $f_n(x)\to 0$. Предел $f=\chi_{\{0\}}$.</p>
+<p>Не возрастает: $0\le 1-x^2\le 1$, значит $f_{n+1}\le f_n$, и на $(0,1)$ строго убывает. Множество $(0,1)$ имеет меру $1$, поэтому «почти всюду возрастает» неверно.</p>
+<p>$\int_{[0,1]}f\,d\lambda=\lambda(\{0\})=0$. Бонус: $|f_n|\le 1$, мера $[0,1]$ конечна, по теореме Лебега $\int f_n\to 0$.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З3</span><span class="qt">На $X=\mathbb{Q}\cap[0,1]$ рассмотрим все множества, которые конечны или имеют конечное дополнение в $X$. Докажите, что они образуют алгебру. Является ли она σ-алгеброй?</span></summary><div class="body">
+<p>Алгебра: $X$ лежит (дополнение пусто); дополнение конечного коконечно и наоборот; объединение конечного числа: если все конечны, оно конечно, если одно коконечно, то и объединение коконечно (его дополнение лежит в конечном дополнении).</p>
+<p>Не σ-алгебра: $X$ счетно, $X=\{q_1,q_2,\dots\}$. $\{q_2,q_4,\dots\}=\bigcup_k\{q_{2k}\}$ счетное объединение одноточечных, но оно бесконечно и его дополнение $\{q_1,q_3,\dots\}$ тоже бесконечно.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З4</span><span class="qt">$f:\mathbb{R}\to\mathbb{R}$ борелевская, $a,b\in\mathbb{R}$. Докажите измеримость $g(x)=f(ax+b)$ и функции $h$, равной $f(1/x)$ при $x\ne 0$ и нулю при $x=0$.</span></summary><div class="body">
+<p>$L(x)=ax+b$ непрерывна, значит борелевская, и $g=f\circ L$: композиция борелевской функции с измеримым отображением измерима.</p>
+<p>$h$: разбиение $\mathbb{R}=(\mathbb{R}\setminus\{0\})\sqcup\{0\}$, оба множества борелевские. На $\mathbb{R}\setminus\{0\}$ функция $x\mapsto 1/x$ непрерывна, значит измерима, и $h=f(1/x)$ измерима как композиция. На $\{0\}$ это константа. Измеримость сужений на элементы разбиения дает измеримость $h$.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З5</span><span class="qt">$\mu=\tfrac12\delta_0+\tfrac12\lambda_{[0,1]}$, где $\lambda_{[0,1]}(A)=\lambda(A\cap[0,1])$. Найдите $F_\mu$, ее разрывы и $\mu(\{0\})$.</span></summary><div class="body">
+<p>$F_\mu(x)=0$ при $x\lt 0$; $\frac12+\frac x2$ при $0\le x\lt 1$; $1$ при $x\ge 1$. Единственный разрыв в $0$, скачок $\frac12=\mu(\{0\})$. Проверка: непрерывна справа, пределы $0$ и $1$.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З6</span><span class="qt">Найдите $\lim_{n\to\infty}\int_{[0,1]}\frac{nx}{1+n^2x^2}\,d\lambda(x)$.</span></summary><div class="body">
+<p>Поточечно: при $x=0$ ноль, при $x\gt 0$ ведет себя как $\frac{1}{nx}\to 0$. Мажоранта: $1+n^2x^2\ge 2nx$, поэтому $0\le f_n\le\frac12$, а константа $\frac12$ интегрируема на $[0,1]$ (мера конечна). По теореме Лебега предел равен $0$.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З7</span><span class="qt">$\Omega=\mathbb{R}$, $\mathscr{F}=\{(-\infty,0],(0,1],(1,+\infty)\}$. Опишите $\sigma(\mathscr{F})$ и все $\sigma(\mathscr{F})$-измеримые функции.</span></summary><div class="body">
+<p>$\mathscr{F}$ разбиение на 3 части, $\sigma(\mathscr{F})$ состоит из всех объединений частей: $2^3=8$ множеств. Функция измерима ⇔ постоянна на каждой части: прообраз точки должен быть объединением частей.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З8</span><span class="qt">Кубик, $A$ «выпало четное», $B=\{1,2,3,4\}$, $C=\{1,2,3\}$. Независимы ли $A$ и $B$? А $A$ и $C$?</span></summary><div class="body">
+<p>$\mathbb{P}(A)=\frac12$, $\mathbb{P}(B)=\frac23$, $\mathbb{P}(A\cap B)=\mathbb{P}(\{2,4\})=\frac13=\frac12\cdot\frac23$: независимы.</p>
+<p>$\mathbb{P}(C)=\frac12$, $\mathbb{P}(A\cap C)=\mathbb{P}(\{2\})=\frac16\ne\frac14$: зависимы. Независимость проверяется числами, а не «смыслом» событий.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З9</span><span class="qt">Монета с двумя гербами и две обычные. Выбрали случайную монету, выпал герб. Вероятность, что монета двухгербовая?</span></summary><div class="body">
+<p>Гипотезы: $D_1$ двухгербовая ($\frac13$), $D_2$ обычная ($\frac23$). $\mathbb{P}(\text{Г}|D_1)=1$, $\mathbb{P}(\text{Г}|D_2)=\frac12$. Байес: $\frac{\frac13\cdot 1}{\frac13+\frac23\cdot\frac12}=\frac12$.</p>
+</div></details></div>
+<div class="item prb"><span class="ck"></span><details><summary><span class="n">З10</span><span class="qt">$\Omega=[0,1]$ с мерой Лебега, $f(x)=2x$. Найдите $\lambda_f([0,1])$, $\lambda_f(\mathbb{R})$ и $\int_{\mathbb{R}}x\,d\lambda_f(x)$.</span></summary><div class="body">
+<p>$\lambda_f([0,1])=\lambda(\{x\in[0,1]: 2x\le 1\})=\frac12$; $\lambda_f(\mathbb{R})=\lambda([0,1])=1$. По замене переменных $\int x\,d\lambda_f=\int_{[0,1]}2x\,dx=1$ (интеграл Лебега непрерывной функции на отрезке считается как риманов; этот факт в конспекте еще впереди, на устном можно сказать так).</p>
+</div></details></div>
+</div>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Источник формулировок: программа первого коллоквиума и конспект С. Морозова (версия от 23 ноября 2026). Отметки хранятся только в этом браузере.</div></footer>
+
+<script>
+{
+const KEY='kollok1-v1';
+let st={p:{},d:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.p&&s.d)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const boxes=$$('input[data-k]');
+const hardIds=$$('#plist .item[data-h="1"] input').map(c=>c.dataset.i);
+function upd(){
+  let p=0,d=0,h=0;
+  boxes.forEach(c=>{const on=!!st[c.dataset.k][c.dataset.i];c.checked=on;c.closest('.item').classList.toggle('done',on);if(on){if(c.dataset.k==='p'){p++;if(hardIds.includes(c.dataset.i))h++}else d++}});
+  $('#mp').textContent=p+' / 59';$('#md').textContent=d+' / 42';$('#mh').textContent=h+' / '+hardIds.length;
+  $('#bp').style.width=(p/59*100)+'%';$('#bd').style.width=(d/42*100)+'%';$('#bh').style.width=(h/hardIds.length*100)+'%';
+  applyFilter();
+}
+boxes.forEach(c=>c.addEventListener('change',()=>{st[c.dataset.k][c.dataset.i]=c.checked;save();upd()}));
+
+let filt='all';
+function applyFilter(){
+  $$('#plist .item').forEach(it=>{
+    const done=it.classList.contains('done');
+    const hide=(filt==='todo'&&done)||(filt==='hard'&&it.dataset.h!=='1');
+    it.classList.toggle('hide',hide);
+  });
+  $$('#plist .grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')){if(!n.classList.contains('hide'))any=true;n=n.nextElementSibling}g.style.display=any?'':'none'});
+}
+$$('#pf button[data-f]').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;$$('#pf button[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilter()}));
+let allOpen=false;
+$('#bOpen').addEventListener('click',()=>{allOpen=!allOpen;$$('#plist > .item > details').forEach(d=>d.open=allOpen);$('#bOpen').textContent=allOpen?'Свернуть все':'Раскрыть все'});
+
+const rnd=n=>Math.floor(Math.random()*n);
+function pick(arr,k){const a=arr.slice(),r=[];while(r.length<k&&a.length)r.push(a.splice(rnd(a.length),1)[0]);return r}
+const proofs=$$('#plist > .item > details'),defs=$$('#dlist details'),probs=$$('#zlist details');
+const extra=['Где в доказательстве использовалась конечность меры? Что будет без нее?','Приведите контрпример: попарная независимость без независимости в совокупности.','Почему класс Дынкина не обязан быть σ-алгеброй? Пример.','Чему равна мера Лебега канторова множества? Оно счетно?','Пример последовательности, где неравенство в лемме Фату строгое.','Сохраняет ли образ меры σ-конечность?','Почему в теореме единственности множества C_j должны лежать в порождающем семействе?','Как выразить меру точки через функцию F_µ?','Пример алгебры, которая не является σ-алгеброй.','Чем отличается сужение меры от меры µ_E?','Почему интегрируемая функция конечна почти всюду?','Сформулируйте теорему о монотонной сходимости. Зачем нужна неотрицательность?'];
+function clone(node){const c=node.cloneNode(true);c.removeAttribute('id');return c}
+function ticket(){
+  const t=$('#ticket');t.classList.remove('show');$('#bAns').textContent='Показать ответы';
+  $('#tno').textContent='Билет № '+(1+rnd(40));
+  const p=proofs[rnd(proofs.length)],pn=p.querySelector('.n').textContent;
+  const tp=$('#tp');tp.innerHTML='';
+  const q=document.createElement('div');q.className='pq';q.appendChild(clone(p.querySelector('.qt')));
+  const go=document.createElement('button');go.className='go';go.textContent='к разбору №'+pn;go.addEventListener('click',()=>{p.open=true;p.scrollIntoView({behavior:'smooth',block:'start'})});
+  q.appendChild(go);tp.appendChild(q);
+  const ia=document.createElement('div');ia.className='ans';const idea=p.querySelector('.idea')||p.querySelector('.body ol');ia.appendChild(clone(idea));tp.appendChild(ia);
+  const td=$('#td');td.innerHTML='';
+  pick(defs,3).forEach(d=>{const li=document.createElement('li');li.appendChild(clone(d.querySelector('.qt')));const a=document.createElement('div');a.className='ans';a.append(...[...d.querySelector('.body').childNodes].map(n=>n.cloneNode(true)));li.appendChild(a);td.appendChild(li)});
+  const tz=$('#tz');tz.innerHTML='';
+  pick(probs,2).forEach(d=>{const li=document.createElement('li');li.appendChild(clone(d.querySelector('.qt')));const a=document.createElement('div');a.className='ans';a.append(...[...d.querySelector('.body').childNodes].map(n=>n.cloneNode(true)));li.appendChild(a);tz.appendChild(li)});
+  $('#tx').textContent=pick(extra,1)[0];
+}
+$('#bNew').addEventListener('click',ticket);
+$('#bAns').addEventListener('click',()=>{const on=$('#ticket').classList.toggle('show');$('#bAns').textContent=on?'Скрыть ответы':'Показать ответы'});
+
+let left=1200,iv=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+$('#bTime').addEventListener('click',()=>{
+  if(iv){clearInterval(iv);iv=null;$('#bTime').textContent='Таймер 20 мин';return}
+  left=1200;$('#tm').textContent=fmt(left);$('#tm').classList.remove('low');$('#bTime').textContent='Стоп';
+  iv=setInterval(()=>{left--;$('#tm').textContent=fmt(Math.max(left,0));$('#tm').classList.toggle('low',left<=180);if(left<=0){clearInterval(iv);iv=null;$('#bTime').textContent='Таймер 20 мин'}},1000);
+});
+
+let cur=null;
+function nextCard(){
+  const pool=defs.filter(d=>!st.d[d.parentElement.querySelector('input').dataset.i]);
+  const fl=$('#fl');fl.classList.remove('open');
+  if(!pool.length){$('#flm').textContent='Все 42 отмечены';$('#flq').textContent='Сними пару галочек в списке ниже, чтобы повторить.';$('#fla').innerHTML='';cur=null;return}
+  let c=pool[rnd(pool.length)];if(pool.length>1&&c===cur)c=pool[(pool.indexOf(c)+1)%pool.length];cur=c;
+  $('#flm').textContent='Определение '+c.querySelector('.n').textContent+' · осталось '+pool.length;
+  $('#flq').innerHTML='';$('#flq').appendChild(clone(c.querySelector('.qt')));
+  $('#fla').innerHTML='';$('#fla').append(...[...c.querySelector('.body').childNodes].map(n=>n.cloneNode(true)));
+}
+$('#fShow').addEventListener('click',()=>$('#fl').classList.add('open'));
+$('#fYes').addEventListener('click',()=>{if(cur){st.d[cur.parentElement.querySelector('input').dataset.i]=true;save();upd()}nextCard()});
+$('#fNo').addEventListener('click',nextCard);
+
+upd();
+function boot(){ticket();nextCard()}
+if(window.MathJax&&MathJax.startup&&MathJax.startup.promise){MathJax.startup.promise.then(boot)}
+else{let tries=0;const w=setInterval(()=>{tries++;if(window.MathJax&&MathJax.startup&&MathJax.startup.promise){clearInterval(w);MathJax.startup.promise.then(boot)}else if(tries>40){clearInterval(w);boot()}},150)}
+}
+</script>
+</body>
+</html>
